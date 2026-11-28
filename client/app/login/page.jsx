@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import AuthShell from '@/components/AuthShell';
+import { ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
+import styles from './login.module.css';
 
 export default function Login() {
   const router = useRouter();
@@ -14,11 +15,16 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = async (event) => {
+    event.preventDefault();
     setError('');
     setBusy(true);
     try {
+      if (api.isPreview) {
+        await login('admin@freightguard.ai', 'preview');
+        router.push('/admin');
+        return;
+      }
       await login(form.email, form.password);
       router.push('/dashboard');
     } catch (err) {
@@ -28,82 +34,91 @@ export default function Login() {
     }
   };
 
-  const previewLogin = async () => {
-    setError('');
-    setBusy(true);
-    try {
-      await login('admin@freightguard.ai', 'preview');
-      router.push('/admin');
-    } catch (err) {
-      setError(err.message || 'Could not open the preview');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (api.isPreview) {
-    return (
-      <AuthShell>
-        <span className="mono-label">Temporary preview</span>
-        <h2>Sample data, real interface.</h2>
-        <p className="sub">
-          Explore the full workspace with sample records while the live API is being connected. This
-          preview will be removed when the backend is ready.
-        </p>
-        {error && <div className="alert error mb-16">{error}</div>}
-        <button className="btn btn-primary" onClick={previewLogin} disabled={busy}>
-          {busy ? 'Opening preview…' : 'Enter preview as Admin'}
-        </button>
-        <div className="auth-switch">Preview only · no real account required</div>
-      </AuthShell>
-    );
-  }
-
   return (
-    <AuthShell>
-      <h2>Welcome back</h2>
-      <p className="sub">Sign in to your recovery workspace.</p>
-      {!api.isConfigured && (
-        <div className="alert error mb-16" role="alert">
-          Backend is not configured. Set <span className="mono">NEXT_PUBLIC_API_URL</span> and
-          rebuild the client.
+    <main className={styles.page}>
+      <div className={styles.canvas}>
+        <div className={styles.brand}>
+          <span className={styles.brandMark} aria-hidden="true">
+            <ShieldCheck size={42} strokeWidth={2.5} />
+          </span>
+          <span className={styles.brandText}>FreightGuard AI</span>
         </div>
-      )}
-      {error && <div className="alert error mb-16">{error}</div>}
-      <form onSubmit={submit}>
-        <div className="field">
-          <label htmlFor="login-email">Email address</label>
-          <input
-            id="login-email"
-            className="form-control"
-            type="email"
-            autoComplete="email"
-            required
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            placeholder="you@company.com"
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="login-password">Password</label>
-          <input
-            id="login-password"
-            className="form-control"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-            placeholder="••••••••"
-          />
-        </div>
-        <button className="btn btn-primary" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
-        </button>
-      </form>
-      <div className="auth-switch">
-        New here? <Link href="/register">Create an account</Link>
+
+        <section className={styles.pitch} aria-label="Product introduction">
+          <div className={styles.eyebrow}>Demurrage &amp; detention recovery</div>
+          <h1 className={styles.headline}>
+            Every overcharge leaves a
+            <br />
+            paper trail.
+          </h1>
+          <p className={styles.description}>
+            Audit carrier invoices line by line against your tariff contracts, flag what does not
+            add up, and put low-confidence findings in front of a human reviewer.
+          </p>
+          <ul className={styles.proofList}>
+            <li>Rules-based audit with per-line verdicts</li>
+            <li>Operator review before any dispute goes out</li>
+            <li>Fees charged only on money recovered</li>
+          </ul>
+          <p className={styles.footnote}>
+            Built for teams that pay too much for container dwell time.
+          </p>
+        </section>
+
+        <section className={styles.formCard} aria-label="Sign in">
+          <h2 className={styles.formTitle}>Welcome back</h2>
+          <p className={styles.formSubtitle}>Sign in to your recovery workspace.</p>
+
+          {!api.isConfigured && !api.isPreview && (
+            <p className={styles.configError} role="alert">
+              Backend is not configured. Set NEXT_PUBLIC_API_URL and rebuild the client.
+            </p>
+          )}
+          {error && (
+            <p className={styles.formError} role="alert">
+              {error}
+            </p>
+          )}
+
+          <form onSubmit={submit}>
+            <label className={styles.fieldLabel} htmlFor="login-email">
+              Email address
+            </label>
+            <input
+              id="login-email"
+              className={styles.input}
+              type="email"
+              autoComplete="email"
+              required
+              value={form.email}
+              onChange={(event) => setForm({ ...form, email: event.target.value })}
+              placeholder="you@company.com"
+            />
+
+            <label className={styles.fieldLabel} htmlFor="login-password">
+              Password
+            </label>
+            <input
+              id="login-password"
+              className={styles.input}
+              type="password"
+              autoComplete="current-password"
+              required
+              value={form.password}
+              onChange={(event) => setForm({ ...form, password: event.target.value })}
+              placeholder="........"
+            />
+
+            <button className={styles.submitButton} type="submit" disabled={busy}>
+              {busy ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
+
+          <p className={styles.switch}>
+            New here? <Link href="/register">Create an account</Link>
+          </p>
+        </section>
       </div>
-    </AuthShell>
+    </main>
   );
 }

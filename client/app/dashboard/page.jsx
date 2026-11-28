@@ -1,242 +1,354 @@
 'use client';
 
+import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  FileText,
-  BadgeIndianRupee,
+  Activity,
   AlertTriangle,
   CircleDollarSign,
-  Percent,
+  ClipboardCheck,
   Clock,
+  FileSignature,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Percent,
+  Scale,
+  Server,
+  Settings,
+  ShieldCheck,
   TrendingUp,
-  Activity,
-  ArrowRight,
+  Users,
+  X,
 } from 'lucide-react';
-import Layout from '@/components/Layout';
 import Protected from '@/components/Protected';
-import KpiCard from '@/components/KpiCard';
-import StatusPill from '@/components/StatusPill';
-import DataTable from '@/components/DataTable';
+import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
-import { money } from '@/lib/format';
 import { DEFAULT_FEE_PCT } from '@/lib/constants';
+import { initials, money } from '@/lib/format';
 import { useApiData } from '@/hooks/useApiData';
+import styles from './dashboard.module.css';
+
+const workspaceNav = [
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/invoices', label: 'Invoices', icon: FileText },
+  { href: '/contracts', label: 'Contracts', icon: FileSignature },
+  { href: '/disputes', label: 'Disputes', icon: Scale },
+  { href: '/recoveries', label: 'Recoveries', icon: CircleDollarSign },
+];
+
+const staffNav = [
+  { href: '/admin', label: 'Overview', icon: ShieldCheck },
+  { href: '/admin/review', label: 'Review Queue', icon: ClipboardCheck },
+  { href: '/admin/users', label: 'User Management', icon: Users, adminOnly: true },
+  { href: '/admin/invoices', label: 'All Invoices', icon: Server },
+  { href: '/admin/disputes', label: 'All Disputes', icon: Scale },
+  { href: '/admin/settings', label: 'Settings', icon: Settings, adminOnly: true },
+];
+
+const kpiColors = {
+  indigo: '#5651e8',
+  blue: '#1435b9',
+  amber: '#fbcd13',
+  green: '#2bde2b',
+  purple: '#8f6cf8',
+  orange: '#312afb',
+};
 
 const share = (part, total) => (total ? Math.round((part / total) * 100) : 0);
 
+function Kpi({ label, value, foot, icon: Icon, color }) {
+  return (
+    <article className={styles.kpiCard}>
+      <div className={styles.kpiTop}>
+        <div>
+          <div className={styles.kpiLabel}>{label}</div>
+          <div className={styles.kpiValue}>{value}</div>
+        </div>
+        <span className={styles.kpiIcon} style={{ color: kpiColors[color] }}>
+          <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
+        </span>
+      </div>
+      <div className={styles.kpiFoot}>{foot}</div>
+    </article>
+  );
+}
+
 export default function Dashboard() {
   const router = useRouter();
-  const { data, loading, error, reload } = useApiData(api.getDashboard);
+  const { user, logout, isStaff } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { data, error, reload } = useApiData(api.getDashboard);
+
   const k = data?.kpis || {};
-  const weekly = data?.weekly || [];
+  const weekly = data?.weekly?.length
+    ? data.weekly
+    : [
+        { week: 'W44', recovered: 0 },
+        { week: 'W43', recovered: 0 },
+        { week: 'W42', recovered: 0 },
+        { week: 'W41', recovered: 0 },
+      ];
+  const invoices = data?.invoices || [];
   const maxRecovered = Math.max(1, ...weekly.map((week) => week.recovered || 0));
+  const auditShares = [
+    { label: 'Invoices audited', value: share(k.auditedInvoices || 0, k.totalInvoices || 0) },
+    { label: 'Value recovered', value: Math.max(0, Number(k.recoveryRate) || 0) },
+    { label: 'Value flagged', value: share(k.flaggedAmount || 0, k.totalBilled || 0) },
+  ];
+
+  const closeMenu = () => setMenuOpen(false);
+  const handleLogout = () => {
+    logout();
+    router.push('/login');
+  };
 
   return (
     <Protected>
-      <Layout title="Dashboard" subtitle="Your recovery workspace at a glance">
-        {error && (
-          <div className="alert error mb-16">
-            {error}{' '}
-            <button className="btn btn-ghost btn-sm" onClick={reload}>
-              Retry
-            </button>
-          </div>
+      <div className={styles.shell}>
+        {menuOpen && (
+          <button
+            className={styles.overlay}
+            aria-label="Close navigation menu"
+            onClick={closeMenu}
+          />
         )}
 
-        <div className="kpi-grid">
-          <KpiCard
-            label="Audited invoices"
-            value={k.auditedInvoices}
-            icon={FileText}
-            color="indigo"
-            foot={`${k.totalInvoices ?? 0} total invoices`}
-            loading={loading}
-          />
-          <KpiCard
-            label="Total billed"
-            value={money(k.totalBilled)}
-            icon={BadgeIndianRupee}
-            color="blue"
-            foot="Across all invoices"
-            loading={loading}
-          />
-          <KpiCard
-            label="Flagged amount"
-            value={money(k.flaggedAmount)}
-            icon={AlertTriangle}
-            color="amber"
-            foot="Potentially recoverable"
-            loading={loading}
-          />
-          <KpiCard
-            label="Recovered"
-            value={money(k.recoveredAmount)}
-            icon={CircleDollarSign}
-            color="green"
-            foot={`${k.recoveryRate ?? 0}% recovery rate`}
-            loading={loading}
-          />
-          <KpiCard
-            label={`Fee due (${k.feePct ?? DEFAULT_FEE_PCT}%)`}
-            value={money(k.feeDue)}
-            icon={Percent}
-            color="purple"
-            foot="Billed on recovery only"
-            loading={loading}
-          />
-          <KpiCard
-            label="Pending audits"
-            value={Math.max(0, (k.totalInvoices ?? 0) - (k.auditedInvoices ?? 0))}
-            icon={Clock}
-            color="indigo"
-            foot="Awaiting rules engine"
-            loading={loading}
-          />
-        </div>
+        <aside className={`${styles.sidebar}${menuOpen ? ` ${styles.sidebarOpen}` : ''}`}>
+          <div className={styles.brandHeader}>
+            <span className={styles.brandMark} aria-hidden="true">
+              <ShieldCheck size={38} strokeWidth={2.5} />
+            </span>
+            <span className={styles.brandName}>
+              FreightGuard AI
+              <br />
+              RECOVERY DESK
+            </span>
+            <button
+              className={styles.mobileClose}
+              aria-label="Close navigation menu"
+              onClick={closeMenu}
+            >
+              <X size={20} />
+            </button>
+          </div>
 
-        <div className="insight-grid">
-          <div className="insight-card">
-            <div className="insight-head">
-              <div>
-                <h3>Recovery trend</h3>
-                <p>Weekly recovered amount across audited invoices</p>
-              </div>
-              <span className="pill green">
-                <TrendingUp size={12} /> {money(k.recoveredAmount)} total
+          <nav className={styles.sidebarNav} aria-label="Main navigation">
+            <div className={styles.navLabel}>Workspace</div>
+            {workspaceNav.map((item) => (
+              <NavItem
+                key={item.href}
+                item={item}
+                active={item.href === '/dashboard'}
+                onClick={closeMenu}
+              />
+            ))}
+
+            {isStaff && (
+              <>
+                <div className={styles.navLabel}>Admin Panel</div>
+                {staffNav
+                  .filter((item) => !item.adminOnly || user?.role === 'admin')
+                  .map((item) => (
+                    <NavItem key={item.href} item={item} onClick={closeMenu} />
+                  ))}
+              </>
+            )}
+          </nav>
+
+          <div className={styles.sidebarFooter}>
+            <div className={styles.userCard}>
+              <span className={styles.avatar}>{initials(user?.name)}</span>
+              <span className={styles.userDetails}>
+                <strong>{user?.name || 'User'}</strong>
+                <small>{user?.email}</small>
               </span>
+              <button
+                className={styles.logout}
+                onClick={handleLogout}
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <LogOut size={17} />
+              </button>
             </div>
-            <div className="bar-chart">
-              {loading
-                ? [0, 1, 2, 3].map((i) => (
-                    <div className="bar-col" key={i}>
-                      <div
-                        className="skeleton"
-                        style={{ width: '100%', height: `${45 + i * 12}%` }}
-                      />
-                      <span className="bar-label">W{i + 1}</span>
-                    </div>
-                  ))
-                : weekly.map((week) => {
-                    const height = Math.max(
-                      6,
+          </div>
+        </aside>
+
+        <div className={styles.main}>
+          <header className={styles.topbar}>
+            <button
+              className={styles.mobileMenu}
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu size={20} />
+            </button>
+            <div className={styles.topbarTitle}>
+              <h1>Dashboard</h1>
+              <p>Your recovery workspace at a glance</p>
+            </div>
+            <div className={styles.userChip}>{user?.role || 'user'}</div>
+          </header>
+
+          <main className={styles.content}>
+            {error && (
+              <div className={styles.errorBar} role="alert">
+                {error}
+                <button onClick={reload}>Retry</button>
+              </div>
+            )}
+
+            <section className={styles.kpiGrid} aria-label="Workspace metrics">
+              <Kpi
+                label="AUDITED INVOICES"
+                value={k.auditedInvoices ?? 0}
+                foot={`${k.totalInvoices ?? 0} total invoices`}
+                icon={FileText}
+                color="indigo"
+              />
+              <Kpi
+                label="TOTAL BILLED"
+                value={money(k.totalBilled)}
+                foot="Across all invoices"
+                icon={CircleDollarSign}
+                color="blue"
+              />
+              <Kpi
+                label="FLAGGED AMOUNT"
+                value={money(k.flaggedAmount)}
+                foot="Potentially recoverable"
+                icon={AlertTriangle}
+                color="amber"
+              />
+              <Kpi
+                label="Recovered"
+                value={money(k.recoveredAmount)}
+                foot={`${k.recoveryRate ?? 0}% recovery rate`}
+                icon={TrendingUp}
+                color="green"
+              />
+              <Kpi
+                label={`FEED DUE (${k.feePct ?? DEFAULT_FEE_PCT}%)`}
+                value={money(k.feeDue)}
+                foot="Billed on recovery only"
+                icon={Percent}
+                color="purple"
+              />
+              <Kpi
+                label="PENDING AUDITS"
+                value={Math.max(0, (k.totalInvoices ?? 0) - (k.auditedInvoices ?? 0))}
+                foot="Awaiting rules engine"
+                icon={Clock}
+                color="orange"
+              />
+            </section>
+
+            <section className={styles.insightGrid}>
+              <article className={styles.insightCard}>
+                <div className={styles.insightHead}>
+                  <div>
+                    <h2>Recovery trend</h2>
+                    <p>Weekly recovered amount across audited invoices</p>
+                  </div>
+                  <span className={styles.totalPill}>{money(k.recoveredAmount)} total</span>
+                </div>
+                <div className={styles.chart}>
+                  {weekly.slice(0, 4).map((week) => {
+                    const width = Math.max(
+                      0,
                       Math.round(((week.recovered || 0) / maxRecovered) * 100),
                     );
                     return (
-                      <div
-                        className="bar-col"
-                        key={week.week}
-                        title={`${week.week}: ${week.invoices} invoices · ${money(week.recovered)} recovered`}
-                      >
-                        <div
-                          className={`bar${week.recovered > 0 ? ' has-recovery' : ''}`}
-                          style={{ height: `${height}%` }}
-                        />
-                        <span className="bar-label">{week.week}</span>
+                      <div className={styles.chartRow} key={week.week}>
+                        <span className={styles.chartLabel}>{week.week}</span>
+                        <span className={styles.chartTrack}>
+                          <span className={styles.chartFill} style={{ width: `${width}%` }} />
+                        </span>
                       </div>
                     );
                   })}
-            </div>
-          </div>
+                </div>
+              </article>
 
-          <div className="insight-card">
-            <div className="insight-head">
-              <div>
-                <h3>Audit health</h3>
-                <p>How much of the billed value is accounted for</p>
-              </div>
-              <Activity size={17} color="var(--indigo)" aria-hidden="true" />
-            </div>
-            <div className="progress-row">
-              <div className="progress-meta">
-                <span className="text-slate">Invoices audited</span>
-                <span>{share(k.auditedInvoices || 0, k.totalInvoices || 0)}%</span>
-              </div>
-              <div className="progress-track">
-                <div
-                  className="progress-fill"
-                  style={{ width: `${share(k.auditedInvoices || 0, k.totalInvoices || 0)}%` }}
-                />
-              </div>
-            </div>
-            <div className="progress-row">
-              <div className="progress-meta">
-                <span className="text-slate">Value recovered</span>
-                <span>{k.recoveryRate ?? 0}%</span>
-              </div>
-              <div className="progress-track">
-                <div className="progress-fill green" style={{ width: `${k.recoveryRate ?? 0}%` }} />
-              </div>
-            </div>
-            <div className="progress-row">
-              <div className="progress-meta">
-                <span className="text-slate">Value flagged</span>
-                <span>{share(k.flaggedAmount || 0, k.totalBilled || 0)}%</span>
-              </div>
-              <div className="progress-track">
-                <div
-                  className="progress-fill amber"
-                  style={{ width: `${share(k.flaggedAmount || 0, k.totalBilled || 0)}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+              <article className={styles.insightCard}>
+                <div className={styles.insightHead}>
+                  <div>
+                    <h2>Audit health</h2>
+                    <p>How much of the billed value is accounted for</p>
+                  </div>
+                  <Activity size={18} color="#5651e8" aria-hidden="true" />
+                </div>
+                <div className={styles.healthRows}>
+                  {auditShares.map((row) => (
+                    <div className={styles.healthRow} key={row.label}>
+                      <div className={styles.healthMeta}>
+                        <span>{row.label}</span>
+                        <span>{Math.round(row.value)}%</span>
+                      </div>
+                      <span className={styles.healthTrack}>
+                        <span
+                          className={styles.healthFill}
+                          style={{ width: `${Math.min(100, Math.max(0, row.value))}%` }}
+                        />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </section>
 
-        <div className="card mb-22">
-          <div className="card-header">
-            <h3>Recent invoices</h3>
-            <button className="btn btn-outline btn-sm" onClick={() => router.push('/invoices')}>
-              View all <ArrowRight size={13} />
-            </button>
-          </div>
-          <DataTable
-            columns={[
-              {
-                header: 'Invoice #',
-                key: 'invoiceNumber',
-                render: (row) => <span className="strong mono">{row.invoiceNumber}</span>,
-              },
-              { header: 'Carrier', key: 'carrierName' },
-              {
-                header: 'Billed',
-                key: 'totalBilled',
-                numeric: true,
-                render: (row) => <span className="num strong">{money(row.totalBilled)}</span>,
-              },
-              {
-                header: 'Status',
-                key: 'auditStatus',
-                render: (row) => <StatusPill value={row.auditStatus} />,
-              },
-            ]}
-            rows={data?.invoices || []}
-            loading={loading}
-          />
+            <section className={styles.recentCard}>
+              <div className={styles.recentHead}>
+                <h2>Recent invoices</h2>
+                <button onClick={() => router.push('/invoices')}>View All</button>
+              </div>
+              {invoices.length === 0 ? (
+                <div className={styles.emptyState}>No records found</div>
+              ) : (
+                <table className={styles.invoiceTable}>
+                  <thead>
+                    <tr>
+                      <th>Invoice #</th>
+                      <th>Carrier</th>
+                      <th>Billed</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {invoices.map((invoice) => (
+                      <tr key={invoice.id || invoice._id}>
+                        <td className={styles.mono}>{invoice.invoiceNumber}</td>
+                        <td>{invoice.carrierName}</td>
+                        <td>{money(invoice.totalBilled)}</td>
+                        <td>{invoice.auditStatus}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          </main>
         </div>
-
-        <div className="card">
-          <div className="card-header">
-            <h3>Quick actions</h3>
-          </div>
-          <div className="card-body flex gap-12">
-            <button className="btn btn-primary" onClick={() => router.push('/invoices')}>
-              Audit an invoice
-            </button>
-            <button className="btn btn-outline" onClick={() => router.push('/contracts')}>
-              Add a contract
-            </button>
-            <button className="btn btn-outline" onClick={() => router.push('/disputes')}>
-              Manage disputes
-            </button>
-            <button className="btn btn-outline" onClick={() => router.push('/recoveries')}>
-              View recoveries
-            </button>
-            <button className="btn btn-outline" onClick={() => router.push('/admin')}>
-              Open admin panel
-            </button>
-          </div>
-        </div>
-      </Layout>
+      </div>
     </Protected>
+  );
+}
+
+function NavItem({ item, active, onClick }) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      className={`${styles.navItem}${active ? ` ${styles.navItemActive}` : ''}`}
+      aria-current={active ? 'page' : undefined}
+      onClick={onClick}
+    >
+      <Icon size={22} aria-hidden="true" />
+      <span>{item.label}</span>
+    </Link>
   );
 }

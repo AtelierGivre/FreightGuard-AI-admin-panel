@@ -259,6 +259,34 @@ const seed = async () => {
     totalBilled: 310,
     auditStatus: 'pending',
   });
+  await InvoiceLine.insertMany([
+    {
+      invoice: inv4._id,
+      feeType: 'demurrage',
+      description: 'Demurrage 6 days',
+      days: 6,
+      rate: 120,
+      billedAmount: 240,
+      verdict: 'ok',
+      correctAmount: 240,
+      reason: 'Charge matches contract terms after 4 free days.',
+      confidence: 0.92,
+      reviewStatus: 'unreviewed',
+    },
+    {
+      invoice: inv4._id,
+      feeType: 'demurrage',
+      description: 'Demurrage 5 days',
+      days: 5,
+      rate: 75,
+      billedAmount: 70,
+      verdict: 'ok',
+      correctAmount: 70,
+      reason: 'Billed amount is within the contract tier for day 5.',
+      confidence: 0.92,
+      reviewStatus: 'unreviewed',
+    },
+  ]);
 
   const inv5 = await Invoice.create({
     company: company._id,
@@ -269,6 +297,34 @@ const seed = async () => {
     totalBilled: 1275,
     auditStatus: 'pending',
   });
+  await InvoiceLine.insertMany([
+    {
+      invoice: inv5._id,
+      feeType: 'demurrage',
+      description: 'Demurrage 10 days',
+      days: 10,
+      rate: 100,
+      billedAmount: 1000,
+      verdict: 'skipped',
+      correctAmount: null,
+      reason: 'No matching tariff contract found for this carrier and port.',
+      confidence: 0.5,
+      reviewStatus: 'unreviewed',
+    },
+    {
+      invoice: inv5._id,
+      feeType: 'detention',
+      description: 'Detention 5 days',
+      days: 5,
+      rate: 55,
+      billedAmount: 275,
+      verdict: 'skipped',
+      correctAmount: null,
+      reason: 'No matching tariff contract found for this carrier and port.',
+      confidence: 0.5,
+      reviewStatus: 'unreviewed',
+    },
+  ]);
 
   // Disputes
   const d1 = await Dispute.create({
