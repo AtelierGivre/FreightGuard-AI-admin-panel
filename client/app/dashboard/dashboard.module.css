@@ -336,33 +336,49 @@
 }
 
 .chart {
-  margin-top: 30px;
+  position: relative;
+  margin-top: 20px;
 }
 
-.chartRow {
-  height: 26px;
+.chartZero {
+  fill: #000;
+  font-size: 15px;
+}
+
+.chartSvg {
+  display: block;
+  width: 100%;
+  height: 128px;
+}
+
+.chartGrid {
+  stroke: #dbd7d7;
+  stroke-width: 1;
+}
+
+.chartLine {
+  fill: none;
+  stroke: #d00107;
+  stroke-width: 1.5;
+}
+
+.chartMarker {
+  fill: #fff;
+  stroke: #d00107;
+  stroke-width: 2;
+}
+
+.chartAxis {
   display: flex;
-  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 0 26px;
 }
 
-.chartLabel {
-  width: 30px;
+.chartWeek {
   color: #000;
   font-size: 13px;
   line-height: 13px;
-}
-
-.chartTrack {
-  flex: 1;
-  height: 2px;
-  margin-left: 8px;
-  background: #dbd7d7;
-}
-
-.chartFill {
-  display: block;
-  height: 2px;
-  background: #d00107;
 }
 
 .healthRows {

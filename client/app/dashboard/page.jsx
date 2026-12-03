@@ -83,14 +83,15 @@ export default function Dashboard() {
   const { data, error, reload } = useApiData(api.getDashboard);
 
   const k = data?.kpis || {};
-  const weekly = data?.weekly?.length
+  const weeklySource = data?.weekly?.length
     ? data.weekly
     : [
-        { week: 'W44', recovered: 0 },
-        { week: 'W43', recovered: 0 },
-        { week: 'W42', recovered: 0 },
         { week: 'W41', recovered: 0 },
+        { week: 'W42', recovered: 0 },
+        { week: 'W43', recovered: 0 },
+        { week: 'W44', recovered: 0 },
       ];
+  const weekly = weeklySource.slice(-4).reverse();
   const invoices = data?.invoices || [];
   const maxRecovered = Math.max(1, ...weekly.map((week) => week.recovered || 0));
   const auditShares = [
@@ -256,22 +257,7 @@ export default function Dashboard() {
                   </div>
                   <span className={styles.totalPill}>{money(k.recoveredAmount)} total</span>
                 </div>
-                <div className={styles.chart}>
-                  {weekly.slice(0, 4).map((week) => {
-                    const width = Math.max(
-                      0,
-                      Math.round(((week.recovered || 0) / maxRecovered) * 100),
-                    );
-                    return (
-                      <div className={styles.chartRow} key={week.week}>
-                        <span className={styles.chartLabel}>{week.week}</span>
-                        <span className={styles.chartTrack}>
-                          <span className={styles.chartFill} style={{ width: `${width}%` }} />
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+                <RecoveryTrendChart weeks={weekly.slice(0, 4)} maxRecovered={maxRecovered} />
               </article>
 
               <article className={styles.insightCard}>
@@ -335,6 +321,63 @@ export default function Dashboard() {
         </div>
       </div>
     </Protected>
+  );
+}
+
+function RecoveryTrendChart({ weeks, maxRecovered }) {
+  const width = 496;
+  const height = 128;
+  const padX = 26;
+  const padTop = 12;
+  const padBottom = 18;
+  const step = (width - padX * 2) / Math.max(1, weeks.length - 1);
+  const points = weeks.map((week, index) => {
+    const value = Math.max(0, Number(week.recovered) || 0);
+    return {
+      week: week.week,
+      x: padX + step * index,
+      y: height - padBottom - (value / maxRecovered) * (height - padTop - padBottom),
+    };
+  });
+  const path = points.map((point) => `${point.x} ${point.y}`).join(' L ');
+
+  return (
+    <div className={styles.chart}>
+      <svg
+        className={styles.chartSvg}
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label="Weekly recovered amount"
+      >
+        <text className={styles.chartZero} x="0" y={height - padBottom + 2}>
+          0
+        </text>
+        {[0.25, 0.5, 0.75, 1].map((ratio) => {
+          const y = height - padBottom - (height - padTop - padBottom) * ratio;
+          return (
+            <line
+              key={ratio}
+              className={styles.chartGrid}
+              x1={padX}
+              x2={width - padX}
+              y1={y}
+              y2={y}
+            />
+          );
+        })}
+        <path className={styles.chartLine} d={`M ${path}`} />
+        {points.map((point) => (
+          <circle key={point.week} className={styles.chartMarker} cx={point.x} cy={point.y} r="4" />
+        ))}
+      </svg>
+      <div className={styles.chartAxis}>
+        {weeks.map((week) => (
+          <span key={week.week} className={styles.chartWeek}>
+            {week.week}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
 
