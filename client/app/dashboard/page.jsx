@@ -93,6 +93,7 @@ export default function Dashboard() {
       ];
   const weekly = weeklySource.slice(-4).reverse();
   const invoices = data?.invoices || [];
+  const recentInvoices = invoices.slice(0, 2);
   const maxRecovered = Math.max(1, ...weekly.map((week) => week.recovered || 0));
   const auditShares = [
     { label: 'Invoices audited', value: share(k.auditedInvoices || 0, k.totalInvoices || 0) },
@@ -305,7 +306,7 @@ export default function Dashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {invoices.map((invoice) => (
+                    {recentInvoices.map((invoice) => (
                       <tr key={invoice.id || invoice._id}>
                         <td className={styles.mono}>{invoice.invoiceNumber}</td>
                         <td>{invoice.carrierName}</td>
