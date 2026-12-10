@@ -15,10 +15,11 @@ const Recovery = require('../models/Recovery');
 
 test('a recovery can only be recorded from a sent or reviewed dispute', () => {
   assert.deepEqual(RECOVERY_ALLOWED_STATUSES, ['sent', 'under_review']);
-  assert.deepEqual(Recovery.schema.indexes().find(([fields]) => fields.dispute === 1)[1], {
-    unique: true,
-    background: true,
-  });
+  // Mongoose 9 no longer adds the implicit `background` index option and the
+  // MongoDB 7 driver ignores it, so assert the constraint that still matters.
+  const disputeIndex = Recovery.schema.indexes().find(([fields]) => fields.dispute === 1);
+  assert.ok(disputeIndex, 'recovery dispute index is declared');
+  assert.equal(disputeIndex[1].unique, true);
 });
 
 test('fee is a percentage of recovered cash', () => {
