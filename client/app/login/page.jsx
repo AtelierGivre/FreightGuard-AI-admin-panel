@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck } from 'lucide-react';
+// Brand mark uses the shared landing asset for consistency.
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import styles from './login.module.css';
@@ -38,17 +38,14 @@ export default function Login() {
     <main className={styles.page}>
       <div className={styles.canvas}>
         <div className={styles.brand}>
-          <span className={styles.brandMark} aria-hidden="true">
-            <ShieldCheck size={42} strokeWidth={2.5} />
-          </span>
+          <img src="/landing/brand-mark.svg" alt="" className={styles.brandMark} />
           <span className={styles.brandText}>FreightGuard AI</span>
         </div>
 
         <section className={styles.pitch} aria-label="Product introduction">
           <div className={styles.eyebrow}>Demurrage &amp; detention recovery</div>
           <h1 className={styles.headline}>
-            Every overcharge leaves a
-            <br />
+            Every overcharge leaves a <br className={styles.headlineBreak} />
             paper trail.
           </h1>
           <p className={styles.description}>
@@ -60,25 +57,11 @@ export default function Login() {
             <li>Operator review before any dispute goes out</li>
             <li>Fees charged only on money recovered</li>
           </ul>
-          <p className={styles.footnote}>
-            Built for teams that pay too much for container dwell time.
-          </p>
         </section>
 
         <section className={styles.formCard} aria-label="Sign in">
           <h2 className={styles.formTitle}>Welcome back</h2>
           <p className={styles.formSubtitle}>Sign in to your recovery workspace.</p>
-
-          {!api.isConfigured && !api.isPreview && (
-            <p className={styles.configError} role="alert">
-              Backend is not configured. Set NEXT_PUBLIC_API_URL and rebuild the client.
-            </p>
-          )}
-          {error && (
-            <p className={styles.formError} role="alert">
-              {error}
-            </p>
-          )}
 
           <form onSubmit={submit}>
             <label className={styles.fieldLabel} htmlFor="login-email">
@@ -86,9 +69,11 @@ export default function Login() {
             </label>
             <input
               id="login-email"
-              className={styles.input}
+              className={`${styles.input} ${styles.emailInput}`}
               type="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               required
               value={form.email}
               onChange={(event) => setForm({ ...form, email: event.target.value })}
@@ -100,7 +85,7 @@ export default function Login() {
             </label>
             <input
               id="login-password"
-              className={styles.input}
+              className={`${styles.input} ${styles.passwordInput}`}
               type="password"
               autoComplete="current-password"
               required
@@ -110,14 +95,29 @@ export default function Login() {
             />
 
             <button className={styles.submitButton} type="submit" disabled={busy}>
-              {busy ? 'Signing in…' : 'Sign in'}
+              {busy ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
 
           <p className={styles.switch}>
             New here? <Link href="/register">Create an account</Link>
           </p>
+
+          {!api.isConfigured && !api.isPreview && (
+            <p className={styles.configError} role="alert">
+              Backend is not configured. Set NEXT_PUBLIC_API_URL and rebuild the client.
+            </p>
+          )}
+          {error && (
+            <p className={styles.formError} role="alert">
+              {error}
+            </p>
+          )}
         </section>
+
+        <p className={styles.footnote}>
+          Built for teams that pay too much for container dwell time.
+        </p>
       </div>
     </main>
   );

@@ -49,19 +49,19 @@ const staffNav = [
 ];
 
 const kpiColors = {
-  indigo: '#5651e8',
-  blue: '#1435b9',
-  amber: '#fbcd13',
-  green: '#2bde2b',
-  purple: '#8f6cf8',
-  orange: '#312afb',
+  indigo: '#3f9fc2',
+  blue: '#4f93b8',
+  amber: '#d97706',
+  green: '#059669',
+  purple: '#5f8fa8',
+  orange: '#64748b',
 };
 
 const share = (part, total) => (total ? Math.round((part / total) * 100) : 0);
 
 function Kpi({ label, value, foot, icon: Icon, color }) {
   return (
-    <article className={styles.kpiCard}>
+    <article className={styles.kpiCard} style={{ '--kpi-color': kpiColors[color] }}>
       <div className={styles.kpiTop}>
         <div>
           <div className={styles.kpiLabel}>{label}</div>
@@ -120,13 +120,10 @@ export default function Dashboard() {
 
         <aside className={`${styles.sidebar}${menuOpen ? ` ${styles.sidebarOpen}` : ''}`}>
           <div className={styles.brandHeader}>
-            <span className={styles.brandMark} aria-hidden="true">
-              <ShieldCheck size={38} strokeWidth={2.5} />
-            </span>
+            <img src="/landing/brand-mark.svg" alt="" className={styles.brandMarkImg} />
             <span className={styles.brandName}>
               FreightGuard AI
-              <br />
-              RECOVERY DESK
+              <span className={styles.brandSub}>Recovery Desk</span>
             </span>
             <button
               className={styles.mobileClose}
@@ -267,7 +264,7 @@ export default function Dashboard() {
                     <h2>Audit health</h2>
                     <p>How much of the billed value is accounted for</p>
                   </div>
-                  <Activity size={18} color="#5651e8" aria-hidden="true" />
+                  <Activity size={18} color="#4f46e5" aria-hidden="true" />
                 </div>
                 <div className={styles.healthRows}>
                   {auditShares.map((row) => (

@@ -75,7 +75,7 @@ cp .env.example .env
 
 ### Preview mode (development aid only)
 
-The production deployment uses **real mode**: `NEXT_PUBLIC_PREVIEW_MODE=false` and `NEXT_PUBLIC_API_URL=https://freightguard-api.vercel.app/api`. Sign-in and all data come from the Express API and MongoDB Atlas.
+The production deployment uses **real mode**: `NEXT_PUBLIC_PREVIEW_MODE=false` and `NEXT_PUBLIC_API_URL=https://api.freightguard.cv/api`. Sign-in and all data come from the Express API and MongoDB Atlas.
 
 Opt-in preview mode (`NEXT_PUBLIC_PREVIEW_MODE=true`) makes the frontend read sample data from `client/lib/previewData.js` and skip HTTP calls. It is useful for UI work without a backend, but it is disabled in production and is not part of the live product.
 

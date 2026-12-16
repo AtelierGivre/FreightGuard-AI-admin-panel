@@ -14,20 +14,20 @@ Share these links with stakeholders:
 
 | What           | Link                                                          |
 | -------------- | ------------------------------------------------------------- |
-| App            | <https://freightguard-ai-admin-panel.vercel.app>              |
-| Sign in        | <https://freightguard-ai-admin-panel.vercel.app/login>        |
-| Dashboard      | <https://freightguard-ai-admin-panel.vercel.app/dashboard>    |
-| Disputes       | <https://freightguard-ai-admin-panel.vercel.app/disputes>     |
-| Recoveries     | <https://freightguard-ai-admin-panel.vercel.app/recoveries>   |
-| Admin overview | <https://freightguard-ai-admin-panel.vercel.app/admin>        |
-| API health     | <https://freightguard-api.vercel.app/api/health>              |
+| App            | <https://freightguard.cv>                                     |
+| Sign in        | <https://freightguard.cv/login>                               |
+| Dashboard      | <https://freightguard.cv/dashboard>                           |
+| Disputes       | <https://freightguard.cv/disputes>                            |
+| Recoveries     | <https://freightguard.cv/recoveries>                          |
+| Admin overview | <https://freightguard.cv/admin>                               |
+| API health     | <https://api.freightguard.cv/api/health>                      |
 | Business deck  | <https://freightguard-deck.vercel.app>                        |
 | Deck PDF       | <https://freightguard-deck.vercel.app/freightguard-deck.pdf>  |
 | Source code    | <https://github.com/AtelierGivre/FreightGuard-AI-admin-panel> |
 
 ### Live data
 
-The production deployment is connected to the Express API and MongoDB Atlas. The frontend runs with `NEXT_PUBLIC_PREVIEW_MODE=false` and `NEXT_PUBLIC_API_URL=https://freightguard-api.vercel.app/api`; sign-in uses real JWT authentication and every screen reads live records. There is no silent fallback to sample data — API failures surface as errors.
+The production deployment is connected to the Express API and MongoDB Atlas. The frontend runs with `NEXT_PUBLIC_PREVIEW_MODE=false` and `NEXT_PUBLIC_API_URL=https://api.freightguard.cv/api`; sign-in uses real JWT authentication and every screen reads live records. There is no silent fallback to sample data — API failures surface as errors.
 
 The preview code path in `client/lib/previewData.js` remains only as an explicitly opt-in development aid (`NEXT_PUBLIC_PREVIEW_MODE=true`) and is disabled in production.
 

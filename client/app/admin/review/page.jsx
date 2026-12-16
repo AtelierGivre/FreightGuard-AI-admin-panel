@@ -69,7 +69,7 @@ export default function ReviewQueue() {
             <span className="pill amber">{meta?.total ?? (items || []).length} items</span>
           </div>
 
-          {loading && <div className="empty">Loading queue…</div>}
+          {loading && <div className="empty">Loading queue...</div>}
           {!loading && (!items || items.length === 0) && (
             <div className="empty">
               <ClipboardCheck size={30} style={{ margin: '0 auto 10px' }} />
@@ -82,7 +82,7 @@ export default function ReviewQueue() {
               <div className="review-detail">
                 <div className="review-heading">
                   <span className="mono strong">
-                    {item.invoiceRef?.invoiceNumber || item.invoice?.invoiceNumber || '—'}
+                    {item.invoiceRef?.invoiceNumber || item.invoice?.invoiceNumber || 'Invoice'}
                   </span>
                   <StatusPill value={item.verdict} />
                   <span
@@ -92,8 +92,8 @@ export default function ReviewQueue() {
                   </span>
                 </div>
                 <div className="text-sm text-slate">
-                  {item.description} · {item.invoiceRef?.carrierName || '—'} ·{' '}
-                  {item.invoiceRef?.port || '—'}
+                  {item.description} · {item.invoiceRef?.carrierName || 'N/A'} ·{' '}
+                  {item.invoiceRef?.port || 'Unknown port'}
                 </div>
                 <div className="text-sm text-muted" style={{ marginTop: 6 }}>
                   {item.reason}

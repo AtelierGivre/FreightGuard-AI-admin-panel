@@ -19,7 +19,7 @@ const createApp = ({ beforeRoutes = [] } = {}) => {
 
   // --- Security and request parsing -----------------------------------------
   app.use(helmet());
-  app.use(cors({ origin: config.clientUrl, credentials: true }));
+  app.use(cors({ origin: config.clientUrls, credentials: true }));
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true }));
   if (!config.isProduction) app.use(morgan('dev'));

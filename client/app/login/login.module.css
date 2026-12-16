@@ -1,11 +1,23 @@
-/* Login screen exported from Figma: 1440 x 1024 artboard. */
+/*
+ * Login screen rebuilt from the "Login page - 2.pdf" handoff.
+ *
+ * The 1440 x 1024 artboard is the reference composition. Above 900px the whole
+ * artboard scales down proportionally so it fits the viewport without changing
+ * the relationships between elements. Below 900px the layout stacks.
+ *
+ * Palette follows the product's dark surface tokens: near-black canvas, ice
+ * blue accent, mint glow, thin glass borders and mono micro-labels.
+ */
 
 .page {
   min-height: 100vh;
   display: flex;
   justify-content: center;
-  background: #6e496c;
-  overflow-x: auto;
+  align-items: center;
+  background:
+    radial-gradient(780px 540px at 86% 6%, rgba(185, 236, 255, 0.1), transparent 62%),
+    radial-gradient(640px 480px at 8% 94%, rgba(159, 232, 200, 0.07), transparent 60%), #04070a;
+  overflow-x: hidden;
 }
 
 .canvas {
@@ -13,8 +25,11 @@
   flex: none;
   width: 1440px;
   height: 1024px;
-  background: #6e496c;
+  background: transparent;
+  zoom: min(calc(100vw / 1440px), calc(100vh / 1024px), 1);
 }
+
+/* --- Brand ---------------------------------------------------------------- */
 
 .brand {
   position: absolute;
@@ -28,38 +43,48 @@
 .brandMark {
   width: 68px;
   height: 64px;
-  display: grid;
-  place-items: center;
-  background: #4a4de5;
-  color: #fff;
+  object-fit: contain;
+  flex: none;
+  filter: drop-shadow(0 0 14px rgba(185, 236, 255, 0.28));
 }
 
 .brandText {
+  color: #fff;
   font-size: 32px;
   line-height: 40px;
   font-weight: 700;
-  color: #000;
 }
+
+/* --- Left introduction ---------------------------------------------------- */
 
 .pitch {
   position: absolute;
   inset: 0 auto 0 0;
   width: 737px;
-  color: #000;
+  color: #eef7fc;
 }
 
 .eyebrow {
   position: absolute;
   top: 202px;
   left: 124px;
+  box-sizing: border-box;
   width: 574px;
-  height: 81px;
+  height: 81.03px;
   display: flex;
   align-items: center;
-  padding-left: 37px;
-  background: #d9d9d9;
-  font-size: 32px;
-  line-height: 81px;
+  justify-content: center;
+  background: rgba(185, 236, 255, 0.07);
+  border: 1px solid rgba(185, 236, 255, 0.26);
+  border-radius: 999px;
+  color: #b9ecff;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 22px;
+  line-height: normal;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
 }
 
 .headline {
@@ -67,6 +92,7 @@
   top: 326px;
   left: 140px;
   margin: 0;
+  color: #fff;
   font-size: 40px;
   line-height: 48px;
   font-weight: 600;
@@ -78,6 +104,7 @@
   left: 136px;
   width: 560px;
   margin: 0;
+  color: rgba(222, 238, 248, 0.66);
   font-size: 24px;
   line-height: 29px;
 }
@@ -94,11 +121,21 @@
 
 .proofList li {
   height: 42px;
-  margin-bottom: 25px;
-  padding-left: 42px;
-  background: #d9d9d9;
+  margin: 0 0 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(197, 226, 244, 0.18);
+  border-radius: 999px;
+  color: #e8f2fa;
   font-size: 20px;
-  line-height: 42px;
+  line-height: normal;
+  text-align: center;
+}
+
+.proofList li:last-child {
+  margin-bottom: 0;
 }
 
 .footnote {
@@ -106,37 +143,36 @@
   top: 932px;
   left: 118px;
   margin: 0;
-  color: #fff;
+  color: rgba(214, 233, 245, 0.48);
   font-size: 24px;
   line-height: 29px;
 }
 
+/* --- Login card ----------------------------------------------------------- */
+
 .formCard {
   position: absolute;
-  top: 84.4px;
-  left: 737.4px;
-  width: 621.5px;
-  height: 773.7px;
+  top: 82.44px;
+  left: 735.44px;
   box-sizing: border-box;
-  padding: 58px 76px 0 106px;
-  background: #d9d9d9;
-  border: 2px solid #000;
-}
-
-.formTitle,
-.formSubtitle,
-.fieldLabel,
-.input,
-.submitButton,
-.switch,
-.formError,
-.configError {
-  width: 439px;
+  width: 625.43px;
+  height: 777.63px;
+  padding: 58.56px 0 0 106.56px;
+  background: linear-gradient(170deg, rgba(17, 25, 33, 0.62), rgba(6, 10, 14, 0.6));
+  border: 1px solid rgba(197, 226, 244, 0.18);
+  border-radius: 32px;
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #eef7fc;
+  overflow: hidden;
 }
 
 .formTitle {
   margin: 0;
-  color: #000;
+  color: #fff;
   font-size: 40px;
   line-height: 40px;
   font-weight: 600;
@@ -144,95 +180,272 @@
 
 .formSubtitle {
   margin: 24px 0 0;
-  color: #000;
+  color: rgba(222, 238, 248, 0.66);
   font-size: 20px;
   line-height: 20px;
 }
 
 .fieldLabel {
   display: block;
-  margin-top: 45px;
-  color: #000;
+  margin: 45px 0 0 17px;
+  color: rgba(238, 247, 252, 0.85);
   font-size: 24px;
   line-height: 24px;
+}
+
+.input + .fieldLabel {
+  margin-top: 26px;
 }
 
 .input {
   display: block;
   box-sizing: border-box;
-  height: 72px;
-  margin-top: 16px;
-  padding: 0 37px;
-  background: #6e496c;
-  border: 2px solid #000;
-  border-radius: 0;
-  color: #fff;
+  width: 443px;
+  height: 76px;
+  margin: 14px 0 0 -2px;
+  padding: 0 37.54px;
+  background: rgba(4, 7, 10, 0.55);
+  border: 1px solid rgba(197, 226, 244, 0.18);
+  border-radius: 11px;
+  color: #eef7fc;
   font-size: 20px;
   outline: none;
 }
 
 .input::placeholder {
-  color: #c7c7c7;
+  color: rgba(214, 233, 245, 0.4);
   opacity: 1;
 }
 
+.passwordInput {
+  margin-top: 16px;
+  color: #eef7fc;
+  font-size: 40px;
+}
+
+.passwordInput::placeholder {
+  color: rgba(214, 233, 245, 0.4);
+}
+
 .input:focus {
-  outline: 2px solid #fbcd13;
+  border-color: rgba(185, 236, 255, 0.7);
+  outline: 3px solid rgba(185, 236, 255, 0.16);
   outline-offset: 2px;
 }
 
-.input + .fieldLabel {
-  margin-top: 28px;
+.submitButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 439px;
+  height: 72px;
+  margin: 31px 0 0 -1px;
+  background: linear-gradient(#f4fcff, #cdeeff);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  box-shadow: 0 0 26px rgba(160, 225, 255, 0.3);
+  color: #061016;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease;
 }
 
-.submitButton {
-  height: 72px;
-  margin-top: 33px;
-  background: #fbcd13;
-  border: 2px solid #000;
-  color: #fff;
-  font-size: 32px;
-  line-height: 68px;
-  font-weight: 600;
-  cursor: pointer;
+.submitButton:hover:not(:disabled),
+.submitButton:focus-visible:not(:disabled) {
+  background: #ffffff;
+  box-shadow: 0 0 34px rgba(180, 235, 255, 0.55);
 }
 
 .submitButton:disabled {
   cursor: wait;
-  opacity: 0.75;
+  opacity: 0.7;
+}
+
+.submitButton:focus-visible {
+  outline: 3px solid rgba(185, 236, 255, 0.6);
+  outline-offset: 4px;
 }
 
 .switch {
-  margin: 36px 0 0;
-  color: #000;
+  width: 439px;
+  margin: 32px 0 0 -1px;
+  color: rgba(222, 238, 248, 0.66);
   font-size: 20px;
-  line-height: 24px;
+  line-height: normal;
+  text-align: center;
 }
 
 .switch a {
+  color: #b9ecff;
   font-size: 24px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.switch a:hover,
+.switch a:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .formError,
 .configError {
-  margin: 16px 0 0;
-  padding: 10px 14px;
-  border: 1px solid #d00007;
-  background: #fff0f0;
-  color: #a00005;
-  font-size: 16px;
+  box-sizing: border-box;
+  width: 443px;
+  margin: 12px 0 0 -2px;
+  padding: 6px 10px;
+  background: rgba(120, 35, 35, 0.24);
+  border: 1px solid rgba(255, 196, 196, 0.4);
+  border-radius: 8px;
+  color: #ffc4c4;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
-@media (max-width: 1439px) {
-  .page {
-    justify-content: flex-start;
-  }
-}
+/* --- Small screens: stack the introduction above the card ----------------- */
 
 @media (max-width: 900px) {
   .page {
-    overflow-x: auto;
+    display: block;
+    min-height: 100vh;
+    padding: 32px 20px 40px;
+  }
+
+  .canvas {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    zoom: 1;
+  }
+
+  .brand {
+    position: static;
+    margin-bottom: 32px;
+  }
+
+  .pitch {
+    position: static;
+    width: auto;
+  }
+
+  .eyebrow {
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: 56px;
+    padding: 12px 20px;
+    border-radius: 28px;
+    font-size: clamp(14px, 3.6vw, 22px);
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+  }
+
+  .headline {
+    position: static;
+    margin: 24px 0 0;
+    font-size: clamp(30px, 9vw, 40px);
+    line-height: 1.2;
+  }
+
+  .headlineBreak {
+    display: none;
+  }
+
+  .description {
+    position: static;
+    width: auto;
+    margin: 16px 0 0;
+    font-size: clamp(18px, 4.6vw, 24px);
+    line-height: 1.45;
+  }
+
+  .proofList {
+    position: static;
+    width: auto;
+    margin: 24px 0 0;
+  }
+
+  .proofList li {
+    height: auto;
+    min-height: 42px;
+    margin-bottom: 12px;
+    padding: 10px 16px;
+    line-height: 1.3;
+  }
+
+  .proofList li:last-child {
+    margin-bottom: 0;
+  }
+
+  .formCard {
+    position: static;
+    width: 100%;
+    height: auto;
+    margin-top: 32px;
+    padding: 32px 24px 28px;
+    border-radius: 32px;
+    overflow: visible;
+  }
+
+  .formTitle {
+    font-size: clamp(30px, 8vw, 40px);
+    line-height: 1.1;
+  }
+
+  .formSubtitle {
+    margin-top: 8px;
+  }
+
+  .fieldLabel {
+    margin-top: 24px;
+    margin-left: 0;
+  }
+
+  .input + .fieldLabel {
+    margin-top: 24px;
+  }
+
+  .input {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 10px;
+  }
+
+  .passwordInput {
+    margin-top: 10px;
+  }
+
+  .submitButton {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 24px;
+  }
+
+  .switch {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 24px;
+  }
+
+  .formError,
+  .configError {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .footnote {
+    position: static;
+    margin-top: 24px;
+    font-size: 20px;
+    line-height: 1.4;
   }
 }

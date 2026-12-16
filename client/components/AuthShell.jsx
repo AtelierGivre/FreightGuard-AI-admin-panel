@@ -1,4 +1,4 @@
-import { ShieldCheck, Check, Sparkles } from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
 
 /**
  * Shared frame for the sign-in and registration screens.
@@ -10,10 +10,11 @@ export default function AuthShell({ children }) {
       <div className="auth-shell">
         <aside className="auth-aside">
           <div className="auth-aside-brand">
-            <div className="logo">
-              <ShieldCheck size={20} aria-hidden="true" />
-            </div>
-            FreightGuard AI
+            <img src="/landing/brand-mark.svg" alt="" className="auth-aside-brand-mark" />
+            <span>
+              <span className="auth-aside-name">FreightGuard AI</span>
+              <span className="auth-aside-sub">RECOVERY DESK</span>
+            </span>
           </div>
 
           <div>
@@ -45,10 +46,11 @@ export default function AuthShell({ children }) {
         <div className="auth-panel">
           <div className="auth-card">
             <div className="brand">
-              <div className="logo">
-                <ShieldCheck size={21} aria-hidden="true" />
+              <img src="/landing/brand-mark.svg" alt="" className="auth-brand-mark" />
+              <div>
+                <strong>FreightGuard AI</strong>
+                <span className="auth-brand-sub">Recovery desk</span>
               </div>
-              <strong>FreightGuard AI</strong>
             </div>
             {children}
           </div>

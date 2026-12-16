@@ -15,7 +15,10 @@ if (isProduction && jwtSecret === 'dev-only-secret-change-me') {
   throw new Error('JWT_SECRET must be set to a strong random value in production.');
 }
 
-const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+const clientUrls = (process.env.CLIENT_URL || 'http://localhost:3000')
+  .split(',')
+  .map((url) => url.trim())
+  .filter(Boolean);
 
 if (isProduction && !process.env.CLIENT_URL) {
   console.warn('[config] CLIENT_URL is not set; CORS will only allow http://localhost:3000.');
@@ -26,7 +29,7 @@ const config = Object.freeze({
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction,
   mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/freightguard',
-  clientUrl,
+  clientUrls,
   jwt: {
     secret: jwtSecret,
     expire: process.env.JWT_EXPIRE || '7d',

@@ -72,12 +72,10 @@ export default function Layout({ title, subtitle, children }) {
 
       <aside className={`sidebar${menuOpen ? ' open' : ''}`}>
         <div className="sidebar-brand">
-          <div className="logo">
-            <ShieldCheck size={19} aria-hidden="true" />
-          </div>
+          <img src="/landing/brand-mark.svg" alt="" className="sidebar-brand-mark" />
           <div>
             <h1>FreightGuard AI</h1>
-            <span>Demurrage Recovery</span>
+            <span>Recovery desk</span>
           </div>
           <button
             className="mobile-menu-close"

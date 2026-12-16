@@ -101,7 +101,7 @@ export default function Register() {
           />
         </div>
         <button className="btn btn-primary" disabled={busy}>
-          {busy ? 'Creating…' : 'Create account'}
+          {busy ? 'Creating account...' : 'Create account'}
         </button>
       </form>
       <div className="auth-switch">

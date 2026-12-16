@@ -4,7 +4,7 @@ This repository is a shared workspace. The current product scope is **65% (units
 
 > **Ground rule:** discuss any major architecture change (new package, new data model, changing auth/RBAC strategy, switching frameworks, changing the fee model) in an issue or team discussion before opening a PR. Small refactors that preserve behaviour are welcome.
 
-> **Live data:** The production deployment is connected to the Express API and MongoDB Atlas (`NEXT_PUBLIC_PREVIEW_MODE=false`, `NEXT_PUBLIC_API_URL=https://freightguard-api.vercel.app/api`). The `client/lib/previewData.js` path is an opt-in development aid only (`NEXT_PUBLIC_PREVIEW_MODE=true`) and is disabled in production. Real mode has no silent fallback.
+> **Live data:** The production deployment is connected to the Express API and MongoDB Atlas (`NEXT_PUBLIC_PREVIEW_MODE=false`, `NEXT_PUBLIC_API_URL=https://api.freightguard.cv/api`). The `client/lib/previewData.js` path is an opt-in development aid only (`NEXT_PUBLIC_PREVIEW_MODE=true`) and is disabled in production. Real mode has no silent fallback.
 
 ---
 
