@@ -168,6 +168,9 @@ export default function Landing() {
           <a href="#features" className={styles.navLink}>
             Features
           </a>
+          <Link href="/pricing" className={styles.navLink}>
+            Pricing
+          </Link>
           <a href="#faq" className={styles.navLink}>
             FAQ
           </a>
@@ -433,6 +436,9 @@ export default function Landing() {
             <a href="#features" className={styles.footerLink}>
               Features
             </a>
+            <Link href="/pricing" className={styles.footerLink}>
+              Pricing
+            </Link>
             <a href="#faq" className={styles.footerLink}>
               FAQ
             </a>

@@ -1,0 +1,197 @@
+﻿.hero {
+  width: 1440px;
+  margin: 0 auto;
+  padding: 88px 103px 0;
+  box-sizing: border-box;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.title {
+  margin: 22px auto 0;
+  max-width: 860px;
+  color: #fff;
+  font-size: 64px;
+  line-height: 74px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.titleAccent {
+  display: block;
+  color: #b9ecff;
+}
+.copy {
+  margin: 24px auto 0;
+  max-width: 720px;
+  color: rgba(222, 238, 248, 0.72);
+  font-size: 20px;
+  line-height: 32px;
+}
+.section {
+  width: 1440px;
+  margin: 0 auto;
+  padding: 72px 103px 0;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+.card {
+  background: linear-gradient(160deg, rgba(17, 25, 33, 0.56), rgba(6, 10, 14, 0.52));
+  border: 1px solid rgba(197, 226, 244, 0.16);
+  border-radius: 24px;
+  padding: 30px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.cardFeatured {
+  border-color: rgba(185, 236, 255, 0.34);
+  background: linear-gradient(160deg, rgba(22, 35, 46, 0.72), rgba(8, 14, 20, 0.62));
+  box-shadow: 0 24px 70px rgba(0,0,0,0.34), 0 0 0 1px rgba(185,236,255,0.08), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-bottom: 18px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(185, 236, 255, 0.1);
+  border: 1px solid rgba(185, 236, 255, 0.22);
+  color: #b9ecff;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.planName {
+  margin: 0;
+  color: #fff;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+}
+.priceRow {
+  margin-top: 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.price {
+  color: #fff;
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.priceNote {
+  color: rgba(222, 238, 248, 0.62);
+  font-size: 14px;
+  line-height: 20px;
+  padding-bottom: 6px;
+}
+.desc {
+  margin: 18px 0 0;
+  color: rgba(222, 238, 248, 0.68);
+  font-size: 15px;
+  line-height: 26px;
+  min-height: 52px;
+}
+.list {
+  list-style: none;
+  margin: 24px 0 28px;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  flex: 1;
+}
+.list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: rgba(232, 242, 250, 0.86);
+  font-size: 15px;
+  line-height: 24px;
+}
+.check {
+  color: #9fe8c8;
+  flex: none;
+  margin-top: 3px;
+}
+.includePanel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 36px;
+  padding: 34px;
+  background: linear-gradient(150deg, rgba(17, 25, 33, 0.48), rgba(6, 10, 14, 0.44));
+  border: 1px solid rgba(197, 226, 244, 0.14);
+  border-radius: 24px;
+}
+.sectionTitle {
+  margin: 0;
+  color: #fff;
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.sectionDesc {
+  margin: 16px 0 0;
+  max-width: 520px;
+  color: rgba(222, 238, 248, 0.68);
+  font-size: 17px;
+  line-height: 30px;
+}
+.includeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-content: start;
+}
+.includeItem {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(197, 226, 244, 0.1);
+  color: rgba(232, 242, 250, 0.86);
+  font-size: 15px;
+  line-height: 24px;
+}
+.faqGrid {
+  margin-top: 28px;
+  display: grid;
+  gap: 14px;
+}
+
+@media (max-width: 1460px) {
+  .hero, .section { width: 100%; }
+}
+@media (max-width: 1180px) {
+  .hero { padding: 64px 24px 0; }
+  .section { padding: 56px 24px 0; }
+  .grid { grid-template-columns: 1fr; }
+  .includePanel { grid-template-columns: 1fr; padding: 28px; }
+}
+@media (max-width: 700px) {
+  .hero { padding: 42px 20px 0; }
+  .section { padding: 48px 20px 0; }
+  .title { font-size: 42px; line-height: 50px; }
+  .copy { font-size: 17px; line-height: 28px; }
+  .sectionTitle { font-size: 32px; line-height: 40px; }
+  .includeGrid { grid-template-columns: 1fr; }
+  .card { padding: 24px; }
+  .price { font-size: 40px; }
+}
