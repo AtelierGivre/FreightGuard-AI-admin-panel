@@ -53,6 +53,20 @@ export default function UserManagement() {
     }
   };
 
+  const resetPassword = async (id, password) => {
+    setActionError('');
+    setSuccess('');
+    try {
+      await api.resetUserPassword(id, password);
+      setSuccess('Password updated. Share the new password with the user.');
+      await reload();
+      return true;
+    } catch (err) {
+      setActionError(err.message);
+      return false;
+    }
+  };
+
   const createAccount = async (event) => {
     event.preventDefault();
     setActionError('');
@@ -230,12 +244,15 @@ export default function UserManagement() {
               {
                 header: 'Access',
                 render: (row) => (
-                  <button
-                    className="btn btn-outline btn-sm"
-                    onClick={() => change(row, { isActive: !row.isActive })}
-                  >
-                    {row.isActive ? 'Deactivate' : 'Activate'}
-                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <button
+                      className="btn btn-outline btn-sm"
+                      onClick={() => change(row, { isActive: !row.isActive })}
+                    >
+                      {row.isActive ? 'Deactivate' : 'Activate'}
+                    </button>
+                    <ResetPasswordAction row={row} onSave={resetPassword} />
+                  </div>
                 ),
               },
             ]}
@@ -246,5 +263,72 @@ export default function UserManagement() {
         </div>
       </Layout>
     </Protected>
+  );
+}
+
+function ResetPasswordAction({ row, onSave }) {
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [localError, setLocalError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (password.length < 8) {
+      setLocalError('Use at least 8 characters');
+      return;
+    }
+    setLocalError('');
+    setBusy(true);
+    const ok = await onSave(row._id, password);
+    setBusy(false);
+    if (ok) {
+      setPassword('');
+      setOpen(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <button className="btn btn-ghost btn-sm" onClick={() => setOpen(true)}>
+        Reset password
+      </button>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}
+    >
+      <input
+        type="password"
+        className="form-control form-control-compact"
+        style={{ width: 140 }}
+        placeholder="New password"
+        aria-label={`New password for ${row.name}`}
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+      />
+      <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
+        Save
+      </button>
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        onClick={() => {
+          setOpen(false);
+          setPassword('');
+          setLocalError('');
+        }}
+      >
+        Cancel
+      </button>
+      {localError && (
+        <span className="text-sm" style={{ color: '#dc2626' }}>
+          {localError}
+        </span>
+      )}
+    </form>
   );
 }

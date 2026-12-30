@@ -243,6 +243,12 @@ export const api = {
       '/admin/users',
       jsonBody('POST', payload),
     ),
+  resetUserPassword: (id, password) =>
+    withPreview(
+      () => ({ success: true }),
+      `/admin/users/${id}/password`,
+      jsonBody('PUT', { password }),
+    ),
   downloadReport: async (type, params = {}, filename) => {
     ensureConfigured();
     if (PREVIEW_MODE) throw new Error('Exports are not available in preview mode');

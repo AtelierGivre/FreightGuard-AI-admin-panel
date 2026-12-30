@@ -83,6 +83,14 @@ router.put(
   validate,
   asyncHandler(controller.updateUser),
 );
+router.put(
+  '/users/:id/password',
+  authorize('admin'),
+  ...idRule,
+  body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+  validate,
+  asyncHandler(controller.resetUserPassword),
+);
 router.delete(
   '/users/:id',
   authorize('admin'),

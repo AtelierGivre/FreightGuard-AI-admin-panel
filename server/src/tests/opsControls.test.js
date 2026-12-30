@@ -226,6 +226,54 @@ test('exportReport users returns a CSV with account columns', async () => {
   assert.ok(csv.includes('"khushi@example.com"'));
 });
 
+test('admin password reset saves through the user model and logs the action', async () => {
+  let saved = false;
+  let loggedAction = null;
+  const user = {
+    _id: 'u-1',
+    email: 'khushi@example.com',
+    set password(value) {
+      this._password = value;
+    },
+    get password() {
+      return this._password;
+    },
+    save: async () => {
+      saved = true;
+    },
+  };
+
+  await withStubs(
+    [
+      [User, 'findById', async () => user],
+      [
+        AuditLog,
+        'create',
+        async (doc) => {
+          loggedAction = doc.action;
+        },
+      ],
+    ],
+    async () => {
+      const res = {
+        json(payload) {
+          this.payload = payload;
+          return this;
+        },
+      };
+      await controller.resetUserPassword(
+        { user: { _id: 'admin-1' }, params: { id: 'u-1' }, body: { password: 'Temporary@123' } },
+        res,
+      );
+      assert.equal(res.payload.success, true);
+    },
+  );
+
+  assert.equal(saved, true);
+  assert.equal(user.password, 'Temporary@123');
+  assert.equal(loggedAction, 'user.password_reset');
+});
+
 test('attention summary counts overdue and unassigned items and respects buckets', async () => {
   const old = new Date(Date.now() - 72 * 60 * 60 * 1000);
   const recent = new Date();

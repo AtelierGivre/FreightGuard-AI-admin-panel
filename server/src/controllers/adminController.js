@@ -430,6 +430,22 @@ const updateUser = async (req, res) => {
   return res.json({ success: true, data: user });
 };
 
+/** Admin password reset for team members locked out of their account. */
+const resetUserPassword = async (req, res) => {
+  const user = await User.findById(req.params.id);
+  if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+  user.password = req.body.password;
+  await user.save();
+
+  await logAction(req, 'user.password_reset', {
+    targetId: user._id,
+    company: user.company,
+    details: { email: user.email },
+  });
+  return res.json({ success: true, message: 'Password updated' });
+};
+
 const deleteUser = async (req, res) => {
   if (String(req.user._id) === req.params.id) {
     return res.status(400).json({ success: false, message: 'You cannot delete your own account' });
@@ -745,6 +761,7 @@ module.exports = {
   listUsers,
   createUser,
   updateUser,
+  resetUserPassword,
   deleteUser,
   deleteCompany,
   allInvoices,
