@@ -120,6 +120,11 @@ export const api = {
     return result;
   },
 
+  requestPasswordReset: (email) => request('/auth/forgot-password', jsonBody('POST', { email })),
+
+  resetPassword: (email, code, password) =>
+    request('/auth/reset-password', jsonBody('POST', { email, code, password })),
+
   /** In preview mode a stored token resolves to the sample admin identity. */
   getMe: () =>
     PREVIEW_MODE ? Promise.resolve({ success: true, user: preview.demoUser }) : request('/auth/me'),

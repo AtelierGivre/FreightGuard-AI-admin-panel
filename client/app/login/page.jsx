@@ -99,6 +99,14 @@ export default function Login() {
             </button>
           </form>
 
+          <div className={styles.forgotRow}>
+            <Link
+              href={`/forgot-password${form.email ? `?email=${encodeURIComponent(form.email)}` : ''}`}
+            >
+              Forgot password?
+            </Link>
+          </div>
+
           <p className={styles.switch}>
             New here? <Link href="/register">Create an account</Link>
           </p>
@@ -110,7 +118,15 @@ export default function Login() {
           )}
           {error && (
             <p className={styles.formError} role="alert">
-              {error}
+              {error}{' '}
+              {error.toLowerCase().includes('invalid email or password') && (
+                <Link
+                  className={styles.errorLink}
+                  href={`/forgot-password${form.email ? `?email=${encodeURIComponent(form.email)}` : ''}`}
+                >
+                  Reset it here
+                </Link>
+              )}
             </p>
           )}
         </section>

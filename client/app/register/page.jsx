@@ -48,7 +48,23 @@ export default function Register() {
     <AuthShell>
       <h2>Create your account</h2>
       <p className="sub">Start auditing invoices in under five minutes.</p>
-      {error && <div className="alert error mb-16">{error}</div>}
+      {error && (
+        <div className="alert error mb-16">
+          <div>
+            {error}
+            {error.toLowerCase().includes('already registered') && (
+              <>
+                {' '}
+                No need to register again.{' '}
+                <Link href={`/forgot-password?email=${encodeURIComponent(form.email)}`}>
+                  Recover your password
+                </Link>
+                .
+              </>
+            )}
+          </div>
+        </div>
+      )}
       <form onSubmit={submit}>
         <div className="field">
           <label htmlFor="register-name">Full name</label>
@@ -104,6 +120,14 @@ export default function Register() {
           {busy ? 'Creating account...' : 'Create account'}
         </button>
       </form>
+      <div className="auth-recovery">
+        Already registered?{' '}
+        <Link
+          href={`/forgot-password${form.email ? `?email=${encodeURIComponent(form.email)}` : ''}`}
+        >
+          Forgot your password?
+        </Link>
+      </div>
       <div className="auth-switch">
         Already have an account? <Link href="/login">Sign in</Link>
       </div>

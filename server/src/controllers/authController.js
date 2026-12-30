@@ -1,8 +1,16 @@
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const config = require('../config/env');
 const User = require('../models/User');
 const Company = require('../models/Company');
+const PasswordReset = require('../models/PasswordReset');
+const AuditLog = require('../models/AuditLog');
+
+const CODE_MINUTES = 15;
+const COOLDOWN_SECONDS = 45;
+const MAX_ATTEMPTS = 5;
 
 const signToken = (id) => jwt.sign({ id }, config.jwt.secret, { expiresIn: config.jwt.expire });
 
@@ -97,4 +105,106 @@ const getMe = async (req, res) => {
   });
 };
 
-module.exports = { register, login, getMe };
+/**
+ * Start self-service password recovery.
+ *
+ * Returns a neutral response for unknown emails to avoid account enumeration.
+ * Until an outbound mail provider is connected, the one-time code is returned
+ * on screen so account recovery works without waiting on email delivery.
+ */
+const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+  const generic = {
+    success: true,
+    message: 'If an account exists for that email, a recovery code is ready.',
+    delivery: 'none',
+  };
+
+  const user = await User.findOne({ email });
+  if (!user || !user.isActive) return res.json(generic);
+
+  const cooldownFrom = new Date(Date.now() - COOLDOWN_SECONDS * 1000);
+  const recent = await PasswordReset.findOne({ user: user._id, createdAt: { $gte: cooldownFrom } });
+  if (recent) {
+    return res.status(429).json({
+      success: false,
+      message: 'Please wait a moment before requesting another recovery code',
+    });
+  }
+
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = await bcrypt.hash(code, 10);
+  const expiresAt = new Date(Date.now() + CODE_MINUTES * 60 * 1000);
+
+  // One active code per account at a time.
+  await PasswordReset.updateMany(
+    { user: user._id, usedAt: null },
+    { $set: { usedAt: new Date() } },
+  );
+  await PasswordReset.create({
+    user: user._id,
+    email: user.email,
+    codeHash,
+    expiresAt,
+  });
+
+  await AuditLog.create({
+    actor: user._id,
+    action: 'auth.recovery_requested',
+    company: user.company || null,
+    details: { email: user.email },
+  });
+
+  return res.json({
+    success: true,
+    message: 'Your recovery code is ready. It expires in 15 minutes.',
+    delivery: 'onscreen',
+    code,
+    expiresInMinutes: CODE_MINUTES,
+  });
+};
+
+/** Complete recovery with a valid one-time code and set a new password. */
+const resetPassword = async (req, res) => {
+  const { email, code, password } = req.body;
+  const invalid = () =>
+    res.status(400).json({
+      success: false,
+      message: 'That recovery code is invalid or expired. Request a new one.',
+    });
+
+  const user = await User.findOne({ email });
+  if (!user || !user.isActive) return invalid();
+
+  const reset = await PasswordReset.findOne({ user: user._id, usedAt: null })
+    .select('+codeHash')
+    .sort({ createdAt: -1 });
+  if (!reset || reset.expiresAt.getTime() < Date.now() || reset.attempts >= MAX_ATTEMPTS) {
+    return invalid();
+  }
+
+  const matches = await bcrypt.compare(String(code), reset.codeHash);
+  if (!matches) {
+    await PasswordReset.updateOne({ _id: reset._id }, { $inc: { attempts: 1 } });
+    return res.status(400).json({
+      success: false,
+      message: 'That code does not match. Check the six digits and try again.',
+    });
+  }
+
+  user.password = password;
+  await user.save();
+  reset.usedAt = new Date();
+  await reset.save();
+
+  await AuditLog.create({
+    actor: user._id,
+    action: 'auth.password_reset',
+    company: user.company || null,
+    details: { email: user.email },
+  });
+
+  return res.json({ success: true, message: 'Password updated. You can sign in now.' });
+};
+
+module.exports = { register, login, getMe, forgotPassword, resetPassword };

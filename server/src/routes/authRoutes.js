@@ -17,8 +17,24 @@ const loginRules = [
   body('password').notEmpty().withMessage('Password is required'),
 ];
 
+const forgotRules = [
+  body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
+];
+
+const resetRules = [
+  ...forgotRules,
+  body('code')
+    .isString()
+    .trim()
+    .matches(/^\d{6}$/)
+    .withMessage('Enter the 6 digit recovery code'),
+  body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+];
+
 router.post('/register', registerRules, validate, asyncHandler(authController.register));
 router.post('/login', loginRules, validate, asyncHandler(authController.login));
+router.post('/forgot-password', forgotRules, validate, asyncHandler(authController.forgotPassword));
+router.post('/reset-password', resetRules, validate, asyncHandler(authController.resetPassword));
 router.get('/me', protect, asyncHandler(authController.getMe));
 
 module.exports = router;

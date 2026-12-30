@@ -274,9 +274,35 @@
   outline-offset: 4px;
 }
 
+.forgotRow {
+  width: 439px;
+  margin: 16px 0 0 -1px;
+  text-align: right;
+}
+
+.forgotRow a {
+  color: #b9ecff;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forgotRow a:hover,
+.forgotRow a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.errorLink {
+  color: #b9ecff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .switch {
   width: 439px;
-  margin: 32px 0 0 -1px;
+  margin: 20px 0 0 -1px;
   color: rgba(222, 238, 248, 0.66);
   font-size: 20px;
   line-height: normal;
@@ -428,6 +454,12 @@
     width: 100%;
     margin-left: 0;
     margin-top: 24px;
+  }
+
+  .forgotRow {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 18px;
   }
 
   .switch {
