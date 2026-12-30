@@ -20,11 +20,13 @@ const invoiceSchema = new mongoose.Schema(
       enum: ['pending', 'processing', 'audited', 'failed'],
       default: 'pending',
     },
+    assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     rawJson: { type: mongoose.Schema.Types.Mixed },
   },
   { timestamps: true },
 );
 
 invoiceSchema.index({ company: 1, createdAt: -1 });
+invoiceSchema.index({ auditStatus: 1, assignedTo: 1 });
 
 module.exports = mongoose.model('Invoice', invoiceSchema);

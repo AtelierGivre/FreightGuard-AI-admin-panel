@@ -17,6 +17,9 @@ import {
   Menu,
   X,
   CircleDollarSign,
+  AlertCircle,
+  History,
+  BarChart3,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
@@ -35,10 +38,13 @@ const workspaceNav = [
 /** Admin links shown only to operators and admins. */
 const staffNav = [
   { href: '/admin', label: 'Overview', icon: ShieldCheck },
+  { href: '/admin/attention', label: 'Needs Attention', icon: AlertCircle },
   { href: '/admin/review', label: 'Review Queue', icon: ClipboardCheck },
   { href: '/admin/users', label: 'User Management', icon: Users, adminOnly: true },
   { href: '/admin/invoices', label: 'All Invoices', icon: Server },
   { href: '/admin/disputes', label: 'All Disputes', icon: Scale },
+  { href: '/admin/audit', label: 'Audit Logs', icon: History },
+  { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
   { href: '/admin/settings', label: 'Settings', icon: Settings, adminOnly: true },
 ];
 

@@ -44,6 +44,7 @@ const invoiceLineSchema = new mongoose.Schema(
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     reviewedAt: { type: Date },
     reviewNote: { type: String },
+    assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true },
 );
@@ -52,5 +53,6 @@ invoiceLineSchema.index({ invoice: 1 });
 invoiceLineSchema.index({ operatorDecision: 1, confidence: 1 });
 invoiceLineSchema.index({ customerDecision: 1 });
 invoiceLineSchema.index({ reviewStatus: 1, confidence: 1 });
+invoiceLineSchema.index({ assignedTo: 1, createdAt: -1 });
 
 module.exports = mongoose.model('InvoiceLine', invoiceLineSchema);

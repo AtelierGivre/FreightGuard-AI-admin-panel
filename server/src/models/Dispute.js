@@ -16,10 +16,12 @@ const disputeSchema = new mongoose.Schema(
     letterText: { type: String },
     sentAt: { type: Date },
     notes: { type: String },
+    assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true },
 );
 
 disputeSchema.index({ company: 1, status: 1 });
+disputeSchema.index({ status: 1, assignedTo: 1 });
 
 module.exports = mongoose.model('Dispute', disputeSchema);

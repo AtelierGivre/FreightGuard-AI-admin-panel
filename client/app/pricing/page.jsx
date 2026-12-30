@@ -103,10 +103,18 @@ export default function PricingPage() {
         </Link>
 
         <div className={styles.navLinks}>
-          <Link href="/#coverage" className={styles.navLink}>Coverage</Link>
-          <Link href="/#how-it-works" className={styles.navLink}>How it works</Link>
-          <Link href="/pricing" className={styles.navLink} aria-current="page">Pricing</Link>
-          <Link href="/#faq" className={styles.navLink}>FAQ</Link>
+          <Link href="/#coverage" className={styles.navLink}>
+            Coverage
+          </Link>
+          <Link href="/#how-it-works" className={styles.navLink}>
+            How it works
+          </Link>
+          <Link href="/pricing" className={styles.navLink} aria-current="page">
+            Pricing
+          </Link>
+          <Link href="/#faq" className={styles.navLink}>
+            FAQ
+          </Link>
         </div>
 
         <Link href="/login" className={styles.navCta}>
@@ -122,15 +130,23 @@ export default function PricingPage() {
             <span className={p.titleAccent}>Not before.</span>
           </h1>
           <p className={p.copy}>
-            FreightGuard is built around outcomes. Start free, try Team with a 14-day free trial, then scale when your operations need more control.
+            FreightGuard is built around outcomes. Start free, try Team with a 14-day free trial,
+            then scale when your operations need more control.
           </p>
         </section>
 
         <section className={p.section} aria-label="Plans">
           <div className={p.grid}>
             {plans.map((plan) => (
-              <article key={plan.name} className={`${p.card} ${plan.featured ? p.cardFeatured : ''}`}>
-                {plan.featured && <div className={p.badge}><Sparkles size={12} /> Most popular</div>}
+              <article
+                key={plan.name}
+                className={`${p.card} ${plan.featured ? p.cardFeatured : ''}`}
+              >
+                {plan.featured && (
+                  <div className={p.badge}>
+                    <Sparkles size={12} /> Most popular
+                  </div>
+                )}
                 <p className={p.planName}>{plan.name}</p>
                 <div className={p.priceRow}>
                   <span className={p.price}>{plan.price}</span>
@@ -146,11 +162,17 @@ export default function PricingPage() {
                   ))}
                 </ul>
                 {plan.href.startsWith('mailto:') ? (
-                  <a href={plan.href} className={plan.featured ? styles.primaryBtn : styles.secondaryBtn}>
+                  <a
+                    href={plan.href}
+                    className={plan.featured ? styles.primaryBtn : styles.secondaryBtn}
+                  >
                     {plan.cta}
                   </a>
                 ) : (
-                  <Link href={plan.href} className={plan.featured ? styles.primaryBtn : styles.secondaryBtn}>
+                  <Link
+                    href={plan.href}
+                    className={plan.featured ? styles.primaryBtn : styles.secondaryBtn}
+                  >
                     {plan.cta}
                   </Link>
                 )}
@@ -164,10 +186,20 @@ export default function PricingPage() {
             <div>
               <p className={styles.eyebrow}>WHAT EVERY PLAN INCLUDES</p>
               <h2 className={p.sectionTitle}>The essentials, from audit to recovery.</h2>
-              <p className={p.sectionDesc}>Every plan includes the core workflow your team needs to catch wrong charges and act with confidence.</p>
+              <p className={p.sectionDesc}>
+                Every plan includes the core workflow your team needs to catch wrong charges and act
+                with confidence.
+              </p>
             </div>
             <div className={p.includeGrid}>
-              {['Invoice line audit', 'Tariff contract checks', 'Clear flag reasons', 'Human review gate', 'Dispute records', 'Recovery tracking'].map((item) => (
+              {[
+                'Invoice line audit',
+                'Tariff contract checks',
+                'Clear flag reasons',
+                'Human review gate',
+                'Dispute records',
+                'Recovery tracking',
+              ].map((item) => (
                 <div key={item} className={p.includeItem}>
                   <ShieldCheck size={16} className={p.check} aria-hidden="true" />
                   <span>{item}</span>
@@ -195,7 +227,9 @@ export default function PricingPage() {
             <div>
               <p className={styles.ctaEyebrow}>READY WHEN YOU ARE</p>
               <h2 className={styles.ctaTitle}>Start with the recovery workspace.</h2>
-              <p className={styles.ctaDesc}>Sign in to audit invoices, review flags, and track recoveries in one place.</p>
+              <p className={styles.ctaDesc}>
+                Sign in to audit invoices, review flags, and track recoveries in one place.
+              </p>
             </div>
             <Link href="/login" className={styles.ctaButton}>
               Open workspace <ArrowRight size={14} aria-hidden="true" />
@@ -207,20 +241,35 @@ export default function PricingPage() {
       <footer className={styles.footer}>
         <div className={styles.footerBrand}>
           <div className={styles.footerName}>FreightGuard AI</div>
-          <p className={styles.footerTagline}>A demurrage and detention recovery workspace for teams that want clear audits and defensible disputes.</p>
+          <p className={styles.footerTagline}>
+            A demurrage and detention recovery workspace for teams that want clear audits and
+            defensible disputes.
+          </p>
         </div>
         <div className={styles.footerCols}>
           <div className={styles.footerCol}>
             <h3 className={styles.footerHead}>Product</h3>
-            <Link href="/#coverage" className={styles.footerLink}>Coverage</Link>
-            <Link href="/#how-it-works" className={styles.footerLink}>How it works</Link>
-            <Link href="/pricing" className={styles.footerLink}>Pricing</Link>
-            <Link href="/#faq" className={styles.footerLink}>FAQ</Link>
+            <Link href="/#coverage" className={styles.footerLink}>
+              Coverage
+            </Link>
+            <Link href="/#how-it-works" className={styles.footerLink}>
+              How it works
+            </Link>
+            <Link href="/pricing" className={styles.footerLink}>
+              Pricing
+            </Link>
+            <Link href="/#faq" className={styles.footerLink}>
+              FAQ
+            </Link>
           </div>
           <div className={styles.footerCol}>
             <h3 className={styles.footerHead}>Workspace</h3>
-            <Link href="/login" className={styles.footerLink}>Sign in</Link>
-            <Link href="/register" className={styles.footerLink}>Create account</Link>
+            <Link href="/login" className={styles.footerLink}>
+              Sign in
+            </Link>
+            <Link href="/register" className={styles.footerLink}>
+              Create account
+            </Link>
           </div>
         </div>
         <div className={styles.footerBottom}>

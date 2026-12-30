@@ -51,10 +51,10 @@ MongoDB
 
 ### API mode and preview mode
 
-| Mode                          | `NEXT_PUBLIC_PREVIEW_MODE` | `NEXT_PUBLIC_API_URL`                     | Data source                                           | Backend / MongoDB |
-| ----------------------------- | -------------------------- | ----------------------------------------- | ----------------------------------------------------- | ----------------- |
-| Real mode (production)        | `false` or unset           | `https://api.freightguard.cv/api`         | HTTP calls to the Express API via `client/lib/api.js` | required          |
-| Opt-in preview mode (dev aid) | `true`                     | not used                                  | sample data from `client/lib/previewData.js`          | not needed        |
+| Mode                          | `NEXT_PUBLIC_PREVIEW_MODE` | `NEXT_PUBLIC_API_URL`             | Data source                                           | Backend / MongoDB |
+| ----------------------------- | -------------------------- | --------------------------------- | ----------------------------------------------------- | ----------------- |
+| Real mode (production)        | `false` or unset           | `https://api.freightguard.cv/api` | HTTP calls to the Express API via `client/lib/api.js` | required          |
+| Opt-in preview mode (dev aid) | `true`                     | not used                          | sample data from `client/lib/previewData.js`          | not needed        |
 
 Real mode requires both `NEXT_PUBLIC_PREVIEW_MODE=false` (or unset) and `NEXT_PUBLIC_API_URL`; without the URL the app shows a configuration error. Invalid/expired tokens are rejected by `GET /api/auth/me` and cleared from `localStorage`; failed calls surface to the UI. `api.getMe()` clears the session on a stale token rather than masking the failure. There is no silent fallback.
 

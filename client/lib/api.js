@@ -199,7 +199,78 @@ export const api = {
       jsonBody('PUT', payload),
     ),
   getAllInvoices: (params) => withPreview(preview.invoices, withQuery('/admin/invoices', params)),
+  assignInvoice: (id, assignedTo) =>
+    withPreview(
+      () => {
+        const invoice = preview.invoices.find((item) => item._id === id);
+        if (invoice) invoice.assignedTo = assignedTo;
+        return { _id: id, assignedTo };
+      },
+      `/admin/invoices/${id}/assign`,
+      jsonBody('PUT', { assignedTo }),
+    ),
   getAllDisputes: (params) => withPreview(preview.disputes, withQuery('/admin/disputes', params)),
+  assignDispute: (id, assignedTo) =>
+    withPreview(
+      () => {
+        const dispute = preview.disputes.find((item) => item._id === id);
+        if (dispute) dispute.assignedTo = assignedTo;
+        return { _id: id, assignedTo };
+      },
+      `/admin/disputes/${id}/assign`,
+      jsonBody('PUT', { assignedTo }),
+    ),
+  assignReviewLine: (id, assignedTo) =>
+    withPreview(
+      () => ({ _id: id, assignedTo }),
+      `/admin/review/${id}/assign`,
+      jsonBody('PUT', { assignedTo }),
+    ),
+  getStaff: () =>
+    withPreview(
+      (preview.users || []).filter((user) => ['operator', 'admin'].includes(user.role)),
+      '/admin/staff',
+    ),
+  getAttention: (params) =>
+    withPreview(
+      { summary: { overdue: 0, dueSoon: 0, unassigned: 0, total: 0 }, items: [] },
+      withQuery('/admin/attention', params),
+    ),
+  getAuditLogs: (params) => withPreview([], withQuery('/admin/audit-logs', params)),
+  createUser: (payload) =>
+    withPreview(
+      () => ({ _id: `u-${Date.now()}`, ...payload }),
+      '/admin/users',
+      jsonBody('POST', payload),
+    ),
+  downloadReport: async (type, params = {}, filename) => {
+    ensureConfigured();
+    if (PREVIEW_MODE) throw new Error('Exports are not available in preview mode');
+    const token = getToken();
+    const response = await fetch(`${API_URL}${withQuery('/admin/export', { type, ...params })}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok) {
+      const text = await response.text();
+      let message = `Export failed (${response.status})`;
+      try {
+        message = JSON.parse(text).message || message;
+      } catch {
+        // Keep the status fallback.
+      }
+      throw new Error(message);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename || `freightguard-${type}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    return true;
+  },
   getSettings: (params) =>
     withPreview(
       {

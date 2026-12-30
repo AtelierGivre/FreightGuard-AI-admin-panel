@@ -46,7 +46,9 @@
   border: 1px solid rgba(197, 226, 244, 0.16);
   border-radius: 24px;
   padding: 30px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -54,7 +56,10 @@
 .cardFeatured {
   border-color: rgba(185, 236, 255, 0.34);
   background: linear-gradient(160deg, rgba(22, 35, 46, 0.72), rgba(8, 14, 20, 0.62));
-  box-shadow: 0 24px 70px rgba(0,0,0,0.34), 0 0 0 1px rgba(185,236,255,0.08), inset 0 1px 0 rgba(255,255,255,0.08);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.34),
+    0 0 0 1px rgba(185, 236, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .badge {
   display: inline-flex;
@@ -164,7 +169,7 @@
   align-items: flex-start;
   padding: 16px 18px;
   border-radius: 16px;
-  background: rgba(255,255,255,0.035);
+  background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(197, 226, 244, 0.1);
   color: rgba(232, 242, 250, 0.86);
   font-size: 15px;
@@ -177,21 +182,52 @@
 }
 
 @media (max-width: 1460px) {
-  .hero, .section { width: 100%; }
+  .hero,
+  .section {
+    width: 100%;
+  }
 }
 @media (max-width: 1180px) {
-  .hero { padding: 64px 24px 0; }
-  .section { padding: 56px 24px 0; }
-  .grid { grid-template-columns: 1fr; }
-  .includePanel { grid-template-columns: 1fr; padding: 28px; }
+  .hero {
+    padding: 64px 24px 0;
+  }
+  .section {
+    padding: 56px 24px 0;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .includePanel {
+    grid-template-columns: 1fr;
+    padding: 28px;
+  }
 }
 @media (max-width: 700px) {
-  .hero { padding: 42px 20px 0; }
-  .section { padding: 48px 20px 0; }
-  .title { font-size: 42px; line-height: 50px; }
-  .copy { font-size: 17px; line-height: 28px; }
-  .sectionTitle { font-size: 32px; line-height: 40px; }
-  .includeGrid { grid-template-columns: 1fr; }
-  .card { padding: 24px; }
-  .price { font-size: 40px; }
+  .hero {
+    padding: 42px 20px 0;
+  }
+  .section {
+    padding: 48px 20px 0;
+  }
+  .title {
+    font-size: 42px;
+    line-height: 50px;
+  }
+  .copy {
+    font-size: 17px;
+    line-height: 28px;
+  }
+  .sectionTitle {
+    font-size: 32px;
+    line-height: 40px;
+  }
+  .includeGrid {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 24px;
+  }
+  .price {
+    font-size: 40px;
+  }
 }
