@@ -1,110 +1,118 @@
 'use client';
 
-import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Plus, Search } from 'lucide-react';
 import Layout from '@/components/Layout';
 import Protected from '@/components/Protected';
 import DataTable from '@/components/DataTable';
 import { api } from '@/lib/api';
 import { useApiData } from '@/hooks/useApiData';
+import { useToast } from '@/context/ToastContext';
 
 const emptyForm = { carrierName: '', port: '', freeDays: 4, dayRule: 'calendar' };
 
 export default function Contracts() {
-  const { data: contracts, loading, error, reload } = useApiData(api.getContracts);
+  const notify = useToast();
+  const [q, setQ] = useState('');
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(q.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  const {
+    data: contracts,
+    loading,
+    error,
+    reload,
+  } = useApiData(() => api.getContracts({ q: query }), [query]);
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const addContract = async (event) => {
     event.preventDefault();
+    if (saving) return;
     setFormError('');
+    setSaving(true);
     try {
       await api.createContract({ ...form, freeDays: Number(form.freeDays) });
       setShowAdd(false);
       setForm(emptyForm);
       await reload();
+      notify('Contract added. New audits will use these terms when carrier and port match.');
     } catch (err) {
       setFormError(err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
     <Protected>
-      <Layout title="Contracts" subtitle="Tariff contracts used by the audit engine">
-        {error && (
-          <div className="alert error mb-16">
-            {error}{' '}
-            <button className="btn btn-ghost btn-sm" onClick={reload}>
-              Retry
-            </button>
-          </div>
-        )}
-        {formError && <div className="alert error mb-16">{formError}</div>}
-
-        <div className="flex justify-between items-center mb-16">
-          <span className="text-sm text-muted">
-            {loading ? 'Loading…' : `${contracts?.length || 0} contracts`}
-          </span>
-          <button className="btn btn-primary" onClick={() => setShowAdd((value) => !value)}>
+      <Layout
+        title="Contracts"
+        subtitle="Tariff terms used by the rules engine"
+        actions={
+          <button className="btn btn-primary" onClick={() => setShowAdd((current) => !current)}>
             <Plus size={15} /> Add contract
           </button>
-        </div>
+        }
+      >
+        {error && <div className="alert error mb-20">{error}</div>}
 
         {showAdd && (
-          <div className="card mb-22">
+          <div className="card mb-20">
             <div className="card-header">
-              <h3>New tariff contract</h3>
+              <h3>New contract</h3>
             </div>
             <div className="card-body">
+              {formError && <div className="alert error mb-16">{formError}</div>}
               <form className="form-grid" onSubmit={addContract}>
                 <div className="form-group">
-                  <label htmlFor="contractCarrier">Carrier name</label>
+                  <label>Carrier name</label>
                   <input
-                    id="contractCarrier"
                     className="form-control"
                     required
                     value={form.carrierName}
-                    onChange={(event) => setForm({ ...form, carrierName: event.target.value })}
+                    onChange={(e) => setForm({ ...form, carrierName: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="contractPort">Port</label>
+                  <label>Port</label>
                   <input
-                    id="contractPort"
                     className="form-control"
                     required
                     value={form.port}
-                    onChange={(event) => setForm({ ...form, port: event.target.value })}
+                    onChange={(e) => setForm({ ...form, port: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="freeDays">Free days</label>
+                  <label>Free days</label>
                   <input
-                    id="freeDays"
                     className="form-control"
                     type="number"
                     min="0"
                     required
                     value={form.freeDays}
-                    onChange={(event) => setForm({ ...form, freeDays: event.target.value })}
+                    onChange={(e) => setForm({ ...form, freeDays: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="dayRule">Day rule</label>
+                  <label>Day rule</label>
                   <select
-                    id="dayRule"
                     className="form-control"
                     value={form.dayRule}
-                    onChange={(event) => setForm({ ...form, dayRule: event.target.value })}
+                    onChange={(e) => setForm({ ...form, dayRule: e.target.value })}
                   >
-                    <option value="calendar">Calendar days</option>
-                    <option value="working">Working days</option>
+                    <option value="calendar">Calendar</option>
+                    <option value="business">Business</option>
                   </select>
                 </div>
                 <div className="form-group full">
-                  <button className="btn btn-primary" type="submit">
-                    Save contract
+                  <button className="btn btn-primary" type="submit" disabled={saving}>
+                    {saving ? 'Saving...' : 'Save contract'}
                   </button>
                 </div>
               </form>
@@ -113,33 +121,39 @@ export default function Contracts() {
         )}
 
         <div className="card">
+          <div className="filter-bar">
+            <div className="filter-bar-input">
+              <Search size={15} aria-hidden="true" />
+              <input
+                className="form-control"
+                type="search"
+                aria-label="Search contracts"
+                placeholder="Search carrier, port, or container type"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+            {q && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setQ('')}>
+                Clear
+              </button>
+            )}
+          </div>
           <DataTable
-            columns={[
-              {
-                header: 'Carrier',
-                key: 'carrierName',
-                render: (row) => <span className="strong">{row.carrierName}</span>,
-              },
-              { header: 'Port', key: 'port' },
-              {
-                header: 'Container',
-                key: 'containerType',
-                render: (row) => (
-                  <span className="mono">{(row.containerType || '—').toUpperCase()}</span>
-                ),
-              },
-              { header: 'Free days', key: 'freeDays', numeric: true },
-              { header: 'Day rule', key: 'dayRule' },
-              {
-                header: 'Tiers',
-                key: 'tiers',
-                render: (row) => (
-                  <span className="text-sm text-slate">{(row.tiers || []).length} tier(s)</span>
-                ),
-              },
-            ]}
-            rows={contracts || []}
             loading={loading}
+            columns={['Carrier', 'Port', 'Free days', 'Day rule', 'Currency']}
+            rows={(contracts || []).map((c) => [
+              c.carrierName,
+              c.port,
+              c.freeDays,
+              c.dayRule,
+              c.currency || 'USD',
+            ])}
+            empty={
+              query
+                ? 'No contracts match this search. Try a different carrier or port.'
+                : 'No contracts yet. Add the carrier terms you want audits checked against.'
+            }
           />
         </div>
       </Layout>

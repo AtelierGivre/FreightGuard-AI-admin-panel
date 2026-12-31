@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { Check, Play, Plus, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Check, Play, Plus, Search, X } from 'lucide-react';
 import Layout from '@/components/Layout';
 import Protected from '@/components/Protected';
 import StatusPill from '@/components/StatusPill';
@@ -10,157 +11,193 @@ import Pagination from '@/components/Pagination';
 import { api } from '@/lib/api';
 import { money, confidencePct } from '@/lib/format';
 import { useApiData } from '@/hooks/useApiData';
+import { useToast } from '@/context/ToastContext';
 
 const emptyForm = { invoiceNumber: '', carrierName: '', port: '', totalBilled: '' };
 const isFlaggedLine = (line) => !['ok', 'skipped'].includes(line.verdict);
 const PAGE_SIZE = 50;
 
 export default function Invoices() {
+  const notify = useToast();
   const [page, setPage] = useState(1);
+  const [q, setQ] = useState('');
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPage(1);
+      setQuery(q.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [q]);
+
   const {
     data: invoices,
     meta,
     loading,
     error,
     reload,
-  } = useApiData(() => api.getInvoices({ limit: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE }), [page]);
+  } = useApiData(
+    () =>
+      api.getInvoices({
+        q: query,
+        status: status || undefined,
+        limit: PAGE_SIZE,
+        skip: (page - 1) * PAGE_SIZE,
+      }),
+    [page, query, status],
+  );
   const [selected, setSelected] = useState(null);
   const [lines, setLines] = useState([]);
+  const [busy, setBusy] = useState({ add: false, audit: false, review: '' });
+  const [formError, setFormError] = useState('');
+  const [lineError, setLineError] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState(emptyForm);
-  const [formError, setFormError] = useState('');
-  const [busyLine, setBusyLine] = useState('');
 
   const openInvoice = async (invoice) => {
     setSelected(invoice);
+    setLines([]);
+    setLineError('');
     try {
-      const result = await api.getInvoice(invoice._id);
-      setLines(result.data?.lines || []);
+      const res = await api.getInvoice(invoice._id);
+      setLines(res.data?.lines || []);
     } catch (err) {
-      setFormError(err.message);
-    }
-  };
-
-  const runAudit = async (invoice) => {
-    try {
-      const result = await api.runAudit(invoice._id);
-      const found = Array.isArray(result.data) ? result.data : result.data?.lines || [];
-      if (found.length) {
-        setSelected(invoice);
-        setLines(found);
-      }
-      await reload();
-    } catch (err) {
-      setFormError(err.message);
-    }
-  };
-
-  const decideFlag = async (line, decision) => {
-    if (!selected) return;
-    setBusyLine(line._id);
-    setFormError('');
-    try {
-      const result = await api.reviewFlag(selected._id, line._id, { decision });
-      const updated = result.data || {
-        ...line,
-        reviewStatus: decision === 'accept' ? 'confirmed' : 'rejected',
-      };
-      setLines((current) => current.map((item) => (item._id === line._id ? updated : item)));
-    } catch (err) {
-      setFormError(err.message);
-    } finally {
-      setBusyLine('');
+      setLineError(err.message);
     }
   };
 
   const addInvoice = async (event) => {
     event.preventDefault();
+    if (busy.add) return;
     setFormError('');
+    setBusy((current) => ({ ...current, add: true }));
     try {
       await api.createInvoice({ ...form, totalBilled: Number(form.totalBilled) });
       setShowAdd(false);
       setForm(emptyForm);
+      setPage(1);
       await reload();
+      notify('Invoice added. You can run an audit when you are ready.');
     } catch (err) {
       setFormError(err.message);
+    } finally {
+      setBusy((current) => ({ ...current, add: false }));
     }
   };
 
+  const runAudit = async (id) => {
+    if (busy.audit) return;
+    setFormError('');
+    setBusy((current) => ({ ...current, audit: true }));
+    try {
+      const result = await api.auditInvoice(id);
+      await reload();
+      if (selected?._id === id) await openInvoice({ ...selected, _id: id });
+      const count = result?.data?.flaggedCount ?? 0;
+      notify(
+        count > 0
+          ? `Audit complete. ${count} line${count === 1 ? '' : 's'} flagged for review.`
+          : 'Audit complete. No issues were flagged.',
+      );
+    } catch (err) {
+      setFormError(err.message);
+      notify(err.message, 'error');
+    } finally {
+      setBusy((current) => ({ ...current, audit: false }));
+    }
+  };
+
+  const reviewFlag = async (lineId, decision) => {
+    if (busy.review) return;
+    setLineError('');
+    setBusy((current) => ({ ...current, review: `${lineId}:${decision}` }));
+    try {
+      await api.reviewFlag(selected._id, lineId, decision);
+      await openInvoice(selected);
+      await reload();
+      notify(
+        decision === 'accept'
+          ? 'Flag accepted. You can include it in a dispute.'
+          : 'Flag rejected and kept out of disputes.',
+      );
+    } catch (err) {
+      setLineError(err.message);
+      notify(err.message, 'error');
+    } finally {
+      setBusy((current) => ({ ...current, review: '' }));
+    }
+  };
+
+  const hasFilters = Boolean(query || status);
+  const emptyMessage = hasFilters
+    ? 'No invoices match this search or status. Try clearing the filters.'
+    : 'No invoices yet. Add your first carrier invoice to start an audit.';
+
   return (
     <Protected>
-      <Layout title="Invoices" subtitle="Enter and audit demurrage invoices">
-        {error && (
-          <div className="alert error mb-16">
-            {error}{' '}
-            <button className="btn btn-ghost btn-sm" onClick={reload}>
-              Retry
-            </button>
-          </div>
-        )}
-        {formError && <div className="alert error mb-16">{formError}</div>}
-
-        <div className="flex justify-between items-center mb-16">
-          <span className="text-sm text-muted">
-            {loading ? 'Loading…' : `${meta?.total ?? invoices?.length ?? 0} invoices`}
-          </span>
-          <button className="btn btn-primary" onClick={() => setShowAdd((value) => !value)}>
+      <Layout
+        title="Invoices"
+        subtitle="Upload, audit, and review carrier invoices"
+        actions={
+          <button className="btn btn-primary" onClick={() => setShowAdd((current) => !current)}>
             <Plus size={15} /> Add invoice
           </button>
-        </div>
+        }
+      >
+        {error && <div className="alert error mb-20">{error}</div>}
 
         {showAdd && (
-          <div className="card mb-22">
+          <div className="card mb-20">
             <div className="card-header">
               <h3>New invoice</h3>
             </div>
             <div className="card-body">
+              {formError && <div className="alert error mb-16">{formError}</div>}
               <form className="form-grid" onSubmit={addInvoice}>
                 <div className="form-group">
-                  <label htmlFor="invoiceNumber">Invoice number</label>
+                  <label>Invoice number</label>
                   <input
-                    id="invoiceNumber"
                     className="form-control"
                     required
                     value={form.invoiceNumber}
-                    onChange={(event) => setForm({ ...form, invoiceNumber: event.target.value })}
+                    onChange={(e) => setForm({ ...form, invoiceNumber: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="carrierName">Carrier</label>
+                  <label>Carrier name</label>
                   <input
-                    id="carrierName"
                     className="form-control"
                     required
                     value={form.carrierName}
-                    onChange={(event) => setForm({ ...form, carrierName: event.target.value })}
+                    onChange={(e) => setForm({ ...form, carrierName: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="port">Port</label>
+                  <label>Port</label>
                   <input
-                    id="port"
                     className="form-control"
                     required
                     value={form.port}
-                    onChange={(event) => setForm({ ...form, port: event.target.value })}
+                    onChange={(e) => setForm({ ...form, port: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
-                  <label htmlFor="totalBilled">Total billed</label>
+                  <label>Total billed (USD)</label>
                   <input
-                    id="totalBilled"
                     className="form-control"
                     type="number"
-                    step="0.01"
                     min="0"
+                    step="0.01"
                     required
                     value={form.totalBilled}
-                    onChange={(event) => setForm({ ...form, totalBilled: event.target.value })}
+                    onChange={(e) => setForm({ ...form, totalBilled: e.target.value })}
                   />
                 </div>
                 <div className="form-group full">
-                  <button className="btn btn-primary" type="submit">
-                    Save invoice
+                  <button className="btn btn-primary" type="submit" disabled={busy.add}>
+                    {busy.add ? 'Saving...' : 'Save invoice'}
                   </button>
                 </div>
               </form>
@@ -169,130 +206,157 @@ export default function Invoices() {
         )}
 
         <div className="card">
+          <div className="filter-bar">
+            <div className="filter-bar-input">
+              <Search size={15} aria-hidden="true" />
+              <input
+                className="form-control"
+                type="search"
+                aria-label="Search invoices"
+                placeholder="Search invoice, carrier, port, container"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+            <select
+              className="form-control filter-select"
+              aria-label="Filter by audit status"
+              value={status}
+              onChange={(e) => {
+                setPage(1);
+                setStatus(e.target.value);
+              }}
+            >
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="processing">Processing</option>
+              <option value="audited">Audited</option>
+              <option value="failed">Failed</option>
+            </select>
+            {hasFilters && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setQ('');
+                  setQuery('');
+                  setStatus('');
+                  setPage(1);
+                }}
+              >
+                Clear
+              </button>
+            )}
+          </div>
           <DataTable
-            columns={[
-              {
-                header: 'Invoice #',
-                key: 'invoiceNumber',
-                render: (row) => <span className="strong mono">{row.invoiceNumber}</span>,
-              },
-              { header: 'Carrier', key: 'carrierName' },
-              { header: 'Port', key: 'port' },
-              {
-                header: 'Container',
-                key: 'containerNumber',
-                render: (row) => <span className="mono text-sm">{row.containerNumber || '—'}</span>,
-              },
-              {
-                header: 'Billed',
-                key: 'totalBilled',
-                numeric: true,
-                render: (row) => <span className="num strong">{money(row.totalBilled)}</span>,
-              },
-              {
-                header: 'Status',
-                key: 'auditStatus',
-                render: (row) => <StatusPill value={row.auditStatus} />,
-              },
-              {
-                header: 'Actions',
-                render: (row) => (
-                  <div className="flex gap-8">
-                    <button className="btn btn-outline btn-sm" onClick={() => openInvoice(row)}>
-                      View
-                    </button>
-                    <button className="btn btn-primary btn-sm" onClick={() => runAudit(row)}>
-                      <Play size={12} /> Audit
-                    </button>
-                  </div>
-                ),
-              },
-            ]}
-            rows={invoices || []}
             loading={loading}
+            columns={['Invoice #', 'Carrier', 'Port', 'Billed', 'Flagged', 'Status', '']}
+            rows={(invoices || []).map((inv) => [
+              <span className="mono" key="n">
+                {inv.invoiceNumber}
+              </span>,
+              inv.carrierName,
+              inv.port,
+              money(inv.totalBilled),
+              money(inv.flaggedAmount),
+              <StatusPill key="s" value={inv.auditStatus} />,
+              <div className="row-actions" key="a">
+                <button className="btn btn-ghost btn-sm" onClick={() => openInvoice(inv)}>
+                  View
+                </button>
+                {inv.auditStatus === 'pending' && (
+                  <button
+                    className="btn btn-outline btn-sm"
+                    disabled={busy.audit}
+                    onClick={() => runAudit(inv._id)}
+                  >
+                    <Play size={13} /> {busy.audit ? 'Running...' : 'Audit'}
+                  </button>
+                )}
+              </div>,
+            ])}
+            empty={emptyMessage}
           />
-          <Pagination meta={meta} onPage={setPage} disabled={loading} />
+          <Pagination page={page} total={meta?.total || 0} pageSize={PAGE_SIZE} onPage={setPage} />
         </div>
 
         {selected && (
-          <div className="card" style={{ marginTop: 16 }}>
+          <div className="card mt-24">
             <div className="card-header">
-              <h3>Audit result — {selected.invoiceNumber}</h3>
-              <button className="btn btn-ghost btn-sm" onClick={() => setSelected(null)}>
-                Close
-              </button>
+              <h3>
+                Invoice {selected.invoiceNumber} · {selected.carrierName}
+              </h3>
+              <div className="row-actions">
+                {selected.auditStatus === 'pending' && (
+                  <button
+                    className="btn btn-primary btn-sm"
+                    disabled={busy.audit}
+                    onClick={() => runAudit(selected._id)}
+                  >
+                    <Play size={13} /> {busy.audit ? 'Running audit...' : 'Run audit'}
+                  </button>
+                )}
+                <button
+                  className="btn btn-ghost btn-sm"
+                  aria-label="Close"
+                  onClick={() => setSelected(null)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
             </div>
-            <div className="text-sm text-muted mb-12">
-              Accepted flags are the only lines included in a dispute letter.
-            </div>
+            {lineError && <div className="alert error">{lineError}</div>}
             <DataTable
-              columns={[
-                { header: 'Line', key: 'description' },
-                { header: 'Days', key: 'days', numeric: true },
-                {
-                  header: 'Billed',
-                  key: 'billedAmount',
-                  numeric: true,
-                  render: (row) => <span className="num">{money(row.billedAmount)}</span>,
-                },
-                {
-                  header: 'Correct',
-                  key: 'correctAmount',
-                  numeric: true,
-                  render: (row) => <span className="num">{money(row.correctAmount)}</span>,
-                },
-                {
-                  header: 'Verdict',
-                  key: 'verdict',
-                  render: (row) => <StatusPill value={row.verdict} />,
-                },
-                {
-                  header: 'Decision',
-                  key: 'reviewStatus',
-                  render: (row) => <StatusPill value={row.reviewStatus || 'unreviewed'} />,
-                },
-                {
-                  header: 'Accept / reject',
-                  key: 'decision',
-                  render: (row) =>
-                    isFlaggedLine(row) ? (
-                      <div className="flex gap-8">
-                        <button
-                          className="btn btn-outline btn-sm"
-                          disabled={busyLine === row._id}
-                          onClick={() => decideFlag(row, 'accept')}
-                          title="Accept this flag for the dispute letter"
-                        >
-                          <Check size={12} /> Accept
-                        </button>
-                        <button
-                          className="btn btn-ghost btn-sm"
-                          disabled={busyLine === row._id}
-                          onClick={() => decideFlag(row, 'reject')}
-                          title="Exclude this flag from the dispute letter"
-                        >
-                          <X size={12} /> Reject
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="text-sm text-muted">Not a flag</span>
-                    ),
-                },
-                {
-                  header: 'Confidence',
-                  key: 'confidence',
-                  numeric: true,
-                  render: (row) => <span className="num">{confidencePct(row.confidence)}</span>,
-                },
-                {
-                  header: 'Reason',
-                  key: 'reason',
-                  render: (row) => <span className="text-sm text-slate">{row.reason}</span>,
-                },
-              ]}
-              rows={lines}
-              empty="No line items recorded. Run an audit to generate flags."
+              columns={['Description', 'Billed', 'Expected', 'Verdict', 'Confidence', 'Reason', '']}
+              rows={lines.map((line) => [
+                line.description,
+                money(line.billedAmount),
+                money(line.expectedAmount),
+                <StatusPill key="v" value={line.verdict} />,
+                confidencePct(line.confidence),
+                <span className="text-muted text-sm" key="r">
+                  {line.reason || '—'}
+                </span>,
+                line.reviewStatus === 'needs_review' ? (
+                  <div className="row-actions" key="d">
+                    <button
+                      className="btn btn-outline btn-sm"
+                      disabled={Boolean(busy.review)}
+                      onClick={() => reviewFlag(line._id, 'accept')}
+                    >
+                      <Check size={13} />{' '}
+                      {busy.review === `${line._id}:accept` ? 'Saving...' : 'Accept'}
+                    </button>
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      disabled={Boolean(busy.review)}
+                      onClick={() => reviewFlag(line._id, 'reject')}
+                    >
+                      <X size={13} />{' '}
+                      {busy.review === `${line._id}:reject` ? 'Saving...' : 'Reject'}
+                    </button>
+                  </div>
+                ) : isFlaggedLine(line) ? (
+                  <StatusPill key="d" value={line.reviewStatus} />
+                ) : (
+                  <span className="text-muted" key="d">
+                    —
+                  </span>
+                ),
+              ])}
+              empty="No audit lines yet. Run the audit to check this invoice against your contract."
             />
+            {lines.some((line) => line.reviewStatus === 'accepted') && (
+              <div className="card-body" style={{ borderTop: '1px solid var(--border-soft)' }}>
+                <div className="alert info">
+                  Accepted flags are ready.{' '}
+                  <Link href={`/disputes?invoiceId=${selected._id}`}>
+                    Create a dispute letter from this invoice
+                  </Link>
+                  .
+                </div>
+              </div>
+            )}
           </div>
         )}
       </Layout>

@@ -29,6 +29,23 @@
   zoom: min(calc(100vw / 1440px), calc(100vh / 1024px), 1);
 }
 
+.sessionBanner {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px;
+  background: rgba(185, 236, 255, 0.12);
+  border: 1px solid rgba(185, 236, 255, 0.34);
+  border-radius: 999px;
+  color: #b9ecff;
+  font-size: 13px;
+  text-align: center;
+  backdrop-filter: blur(12px);
+}
+
 /* --- Brand ---------------------------------------------------------------- */
 
 .brand {
@@ -193,8 +210,33 @@
   line-height: 24px;
 }
 
-.input + .fieldLabel {
+.input + .fieldLabel,
+.passwordWrap + .fieldLabel {
   margin-top: 26px;
+}
+
+.passwordWrap {
+  position: relative;
+  width: 443px;
+  margin: 16px 0 0 -2px;
+}
+
+.passwordWrap .input {
+  width: 100%;
+  margin: 0;
+  padding-right: 74px;
+}
+
+.passwordWrap .password-toggle {
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  color: rgba(222, 238, 248, 0.66);
+}
+
+.passwordWrap .password-toggle:hover {
+  background: rgba(185, 236, 255, 0.14);
+  color: #b9ecff;
 }
 
 .input {
@@ -436,18 +478,20 @@
     margin-left: 0;
   }
 
-  .input + .fieldLabel {
+  .input + .fieldLabel,
+  .passwordWrap + .fieldLabel {
     margin-top: 24px;
   }
 
-  .input {
+  .input,
+  .passwordWrap {
     width: 100%;
     margin-left: 0;
     margin-top: 10px;
   }
 
   .passwordInput {
-    margin-top: 10px;
+    margin-top: 0;
   }
 
   .submitButton {

@@ -15,6 +15,8 @@ const {
 } = require('../utils/domain');
 const { generateDisputeLetter } = require('../utils/letterGenerator');
 const { parsePagination } = require('../utils/pagination');
+const { textRegex } = require('../utils/ops');
+const { ENUMS } = require('../config/constants');
 
 const INVOICE_FIELDS = 'invoiceNumber carrierName containerNumber port totalBilled currency';
 const LINE_FIELDS =
@@ -26,6 +28,15 @@ const populateDispute = (query) =>
 const list = async (req, res) => {
   const { limit, skip, meta } = parsePagination(req.query);
   const filter = { company: req.user.company };
+  if (ENUMS.DISPUTE_STATUS.includes(req.query.status)) filter.status = req.query.status;
+  const rx = textRegex(req.query.q);
+  if (rx) {
+    const invoices = await Invoice.find({
+      company: req.user.company,
+      $or: [{ invoiceNumber: rx }, { carrierName: rx }, { port: rx }, { containerNumber: rx }],
+    }).select('_id');
+    filter.$or = [{ notes: rx }, { invoice: { $in: invoices.map((invoice) => invoice._id) } }];
+  }
   const [disputes, total] = await Promise.all([
     populateDispute(Dispute.find(filter)).skip(skip).limit(limit),
     Dispute.countDocuments(filter),

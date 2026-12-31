@@ -1,8 +1,11 @@
 const mongoose = require('mongoose');
 const Recovery = require('../models/Recovery');
+const Dispute = require('../models/Dispute');
+const Invoice = require('../models/Invoice');
 const { STAFF_ROLES } = require('../config/constants');
 const { parsePagination } = require('../utils/pagination');
 const { round2 } = require('../utils/round');
+const { textRegex } = require('../utils/ops');
 
 const populateRecovery = (query) =>
   query.populate({
@@ -14,6 +17,19 @@ const populateRecovery = (query) =>
 const list = async (req, res) => {
   const { limit, skip, meta } = parsePagination(req.query);
   const filter = { company: req.user.company };
+  if (['due', 'paid'].includes(req.query.status)) filter.billingStatus = req.query.status;
+  const rx = textRegex(req.query.q);
+  if (rx) {
+    const invoices = await Invoice.find({
+      company: req.user.company,
+      $or: [{ invoiceNumber: rx }, { carrierName: rx }, { port: rx }],
+    }).select('_id');
+    const disputes = await Dispute.find({
+      company: req.user.company,
+      $or: [{ invoice: { $in: invoices.map((invoice) => invoice._id) } }, { status: rx }],
+    }).select('_id');
+    filter.dispute = { $in: disputes.map((dispute) => dispute._id) };
+  }
   const companyId = req.user.company ? new mongoose.Types.ObjectId(String(req.user.company)) : null;
   const summaryQuery = companyId
     ? Recovery.aggregate([

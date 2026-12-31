@@ -1,7 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-import { CircleDollarSign, Download, FileDown, FileText, Percent, Scale } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  CircleDollarSign,
+  Download,
+  FileDown,
+  FileText,
+  Percent,
+  Scale,
+  Search,
+} from 'lucide-react';
 import Layout from '@/components/Layout';
 import Protected from '@/components/Protected';
 import StatusPill from '@/components/StatusPill';
@@ -13,6 +21,7 @@ import { formatDate, money } from '@/lib/format';
 import { downloadLetterPdf, downloadLetterText } from '@/lib/letterExport';
 import { useApiData } from '@/hooks/useApiData';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 
 const DISPUTE_PAGE_SIZE = 25;
 const INVOICE_PAGE_SIZE = 200;
@@ -29,7 +38,20 @@ const emptyResult = () => Promise.resolve({ data: null });
 
 export default function Disputes() {
   const { isStaff } = useAuth();
+  const notify = useToast();
   const [disputePage, setDisputePage] = useState(1);
+  const [q, setQ] = useState('');
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDisputePage(1);
+      setQuery(q.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [q]);
+
   const {
     data: disputeRows,
     meta: disputeMeta,
@@ -39,10 +61,12 @@ export default function Disputes() {
   } = useApiData(
     () =>
       api.getDisputes({
+        q: query,
+        status: statusFilter || undefined,
         limit: DISPUTE_PAGE_SIZE,
         skip: (disputePage - 1) * DISPUTE_PAGE_SIZE,
       }),
-    [disputePage],
+    [disputePage, query, statusFilter],
   );
   const {
     data: invoices,
@@ -119,8 +143,10 @@ export default function Disputes() {
       setSelectedId(result.data?.dispute?._id || '');
       setStatusChoice('');
       await Promise.all([reloadDisputes(), reloadDashboard()]);
+      notify('Dispute letter generated. Review it, then update the status when you send it.');
     } catch (err) {
       setActionError(err.message);
+      notify(err.message, 'error');
     } finally {
       setBusy('');
     }
@@ -134,8 +160,10 @@ export default function Disputes() {
       await api.updateDisputeStatus(selected._id, { status: statusChoice });
       setStatusChoice('');
       await Promise.all([reloadDisputes(), reloadDashboard(), reloadSelectedDispute()]);
+      notify(`Dispute marked as ${statusChoice.replace('_', ' ')}.`);
     } catch (err) {
       setActionError(err.message);
+      notify(err.message, 'error');
     } finally {
       setBusy('');
     }
@@ -158,8 +186,10 @@ export default function Disputes() {
         reloadSelectedDispute(),
         reloadSelectedRecovery(),
       ]);
+      notify('Recovery recorded. The billing status is ready in Recoveries.');
     } catch (err) {
       setActionError(err.message);
+      notify(err.message, 'error');
     } finally {
       setBusy('');
     }
@@ -172,8 +202,10 @@ export default function Disputes() {
     try {
       await api.updateRecoveryBilling(selectedRecovery._id, { billingStatus });
       await Promise.all([reloadSelectedRecovery(), reloadDashboard()]);
+      notify(billingStatus === 'paid' ? 'Recovery marked as paid.' : 'Recovery marked as due.');
     } catch (err) {
       setActionError(err.message);
+      notify(err.message, 'error');
     } finally {
       setBusy('');
     }
@@ -281,6 +313,49 @@ export default function Disputes() {
               {disputeMeta?.total ?? disputes.length} records
             </span>
           </div>
+          <div className="filter-bar">
+            <div className="filter-bar-input">
+              <Search size={15} aria-hidden="true" />
+              <input
+                className="form-control"
+                type="search"
+                aria-label="Search disputes"
+                placeholder="Search invoice, carrier, port, or notes"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+            <select
+              className="form-control filter-select"
+              aria-label="Filter by dispute status"
+              value={statusFilter}
+              onChange={(e) => {
+                setDisputePage(1);
+                setStatusFilter(e.target.value);
+              }}
+            >
+              <option value="">All statuses</option>
+              {STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {status.replace('_', ' ')}
+                </option>
+              ))}
+            </select>
+            {(q || statusFilter) && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setQ('');
+                  setQuery('');
+                  setStatusFilter('');
+                  setDisputePage(1);
+                }}
+              >
+                Clear
+              </button>
+            )}
+          </div>
           <DataTable
             columns={[
               {
@@ -322,7 +397,11 @@ export default function Disputes() {
             ]}
             rows={disputes}
             loading={disputesLoading}
-            empty="No disputes yet. Generate a letter from an audited invoice above."
+            empty={
+              q || statusFilter
+                ? 'No disputes match this search or status. Try clearing the filters.'
+                : 'No disputes yet. Accept flags on an invoice, then generate a letter above.'
+            }
           />
           <Pagination meta={disputeMeta} onPage={setDisputePage} disabled={disputesLoading} />
         </div>

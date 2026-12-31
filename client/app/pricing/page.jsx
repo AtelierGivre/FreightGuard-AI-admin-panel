@@ -1,5 +1,6 @@
 ﻿import Link from 'next/link';
 import { ArrowRight, Check, ShieldCheck, Sparkles } from 'lucide-react';
+import AppLink from '@/components/AppLink';
 import styles from '../landing.module.css';
 import p from './pricing.module.css';
 
@@ -117,9 +118,9 @@ export default function PricingPage() {
           </Link>
         </div>
 
-        <Link href="/login" className={styles.navCta}>
+        <AppLink href="/login" className={styles.navCta}>
           Open app
-        </Link>
+        </AppLink>
       </nav>
 
       <main className={styles.main}>
@@ -169,12 +170,12 @@ export default function PricingPage() {
                     {plan.cta}
                   </a>
                 ) : (
-                  <Link
+                  <AppLink
                     href={plan.href}
                     className={plan.featured ? styles.primaryBtn : styles.secondaryBtn}
                   >
                     {plan.cta}
-                  </Link>
+                  </AppLink>
                 )}
               </article>
             ))}
@@ -231,9 +232,9 @@ export default function PricingPage() {
                 Sign in to audit invoices, review flags, and track recoveries in one place.
               </p>
             </div>
-            <Link href="/login" className={styles.ctaButton}>
+            <AppLink href="/login" className={styles.ctaButton}>
               Open workspace <ArrowRight size={14} aria-hidden="true" />
-            </Link>
+            </AppLink>
           </div>
         </section>
       </main>
@@ -264,12 +265,12 @@ export default function PricingPage() {
           </div>
           <div className={styles.footerCol}>
             <h3 className={styles.footerHead}>Workspace</h3>
-            <Link href="/login" className={styles.footerLink}>
+            <AppLink href="/login" className={styles.footerLink}>
               Sign in
-            </Link>
-            <Link href="/register" className={styles.footerLink}>
+            </AppLink>
+            <AppLink href="/register" className={styles.footerLink}>
               Create account
-            </Link>
+            </AppLink>
           </div>
         </div>
         <div className={styles.footerBottom}>

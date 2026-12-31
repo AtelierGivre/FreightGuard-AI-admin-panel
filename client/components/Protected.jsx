@@ -6,18 +6,18 @@ import { useAuth } from '@/context/AuthContext';
 
 export default function Protected({ children, roles }) {
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, loading, expired } = useAuth();
 
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      router.push('/login');
+      router.push(expired ? '/login?expired=1' : '/login');
       return;
     }
     if (roles && !roles.includes(user.role)) {
       router.push('/dashboard');
     }
-  }, [user, loading, router, roles]);
+  }, [user, loading, expired, router, roles]);
 
   if (loading)
     return (

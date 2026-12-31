@@ -20,6 +20,8 @@ import {
   AlertCircle,
   History,
   BarChart3,
+  UserRound,
+  LifeBuoy,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
@@ -119,19 +121,27 @@ export default function Layout({ title, subtitle, children }) {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="user-chip">
+          <Link
+            href="/account"
+            className={`sidebar-account${pathname === '/account' ? ' active' : ''}`}
+            onClick={closeMenu}
+          >
             <div className="user-avatar">{initials(user?.name)}</div>
             <div className="user-meta">
               <strong>{user?.name || 'User'}</strong>
               <small>{user?.email || ''}</small>
             </div>
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={handleLogout}
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <LogOut size={15} />
+            <UserRound size={15} aria-hidden="true" />
+          </Link>
+          <div className="sidebar-utility">
+            <Link href="/account" onClick={closeMenu}>
+              <UserRound size={13} aria-hidden="true" /> Account &amp; password
+            </Link>
+            <a href="mailto:hello@freightguard.cv">
+              <LifeBuoy size={13} aria-hidden="true" /> Need help?
+            </a>
+            <button type="button" onClick={handleLogout}>
+              <LogOut size={13} aria-hidden="true" /> Sign out
             </button>
           </div>
         </div>
@@ -162,7 +172,14 @@ export default function Layout({ title, subtitle, children }) {
             <span className={`pill ${STAFF_ROLES.includes(user?.role) ? 'purple' : 'slate'}`}>
               {user?.role || 'user'}
             </span>
-            <div className="user-avatar user-avatar-sm">{initials(user?.name)}</div>
+            <Link
+              href="/account"
+              className="user-avatar user-avatar-sm"
+              aria-label="Account and password"
+              title="Account and password"
+            >
+              {initials(user?.name)}
+            </Link>
           </div>
         </header>
         <main className="page">{children}</main>

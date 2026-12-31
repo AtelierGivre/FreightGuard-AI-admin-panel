@@ -1,22 +1,38 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import AppLink from '@/components/AppLink';
 import AuthShell from '@/components/AuthShell';
+import PasswordInput from '@/components/PasswordInput';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 
 export default function Register() {
   const router = useRouter();
-  const { register } = useAuth();
-  const [form, setForm] = useState({ name: '', email: '', password: '', companyName: '' });
+  const { register, user } = useAuth();
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirm: '',
+    companyName: '',
+  });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (user) router.replace('/dashboard');
+  }, [user, router]);
 
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+    if (form.password !== form.confirm) {
+      setError('The two passwords do not match. Check them before creating your account.');
+      return;
+    }
     setBusy(true);
     try {
       await register(form);
@@ -104,16 +120,26 @@ export default function Register() {
         </div>
         <div className="field">
           <label htmlFor="register-password">Password</label>
-          <input
+          <PasswordInput
             id="register-password"
-            className="form-control"
-            type="password"
             autoComplete="new-password"
             required
             minLength={8}
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
             placeholder="At least 8 characters"
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="register-confirm">Confirm password</label>
+          <PasswordInput
+            id="register-confirm"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            value={form.confirm}
+            onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+            placeholder="Repeat your password"
           />
         </div>
         <button className="btn btn-primary" disabled={busy}>
@@ -129,7 +155,7 @@ export default function Register() {
         </Link>
       </div>
       <div className="auth-switch">
-        Already have an account? <Link href="/login">Sign in</Link>
+        Already have an account? <AppLink href="/login">Sign in</AppLink>
       </div>
     </AuthShell>
   );

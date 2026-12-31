@@ -207,4 +207,37 @@ const resetPassword = async (req, res) => {
   return res.json({ success: true, message: 'Password updated. You can sign in now.' });
 };
 
-module.exports = { register, login, getMe, forgotPassword, resetPassword };
+/** Let a signed-in user change their password after confirming the current one. */
+const changePassword = async (req, res) => {
+  const { currentPassword, password } = req.body;
+  const user = await User.findById(req.user._id).select('+password');
+  if (!user) {
+    return res.status(404).json({ success: false, message: 'Account not found' });
+  }
+
+  if (!(await user.comparePassword(currentPassword))) {
+    return res.status(400).json({ success: false, message: 'Current password is incorrect' });
+  }
+  if (await user.comparePassword(password)) {
+    return res
+      .status(400)
+      .json({ success: false, message: 'Choose a new password you have not used before' });
+  }
+
+  user.password = password;
+  await user.save();
+
+  await AuditLog.create({
+    actor: user._id,
+    action: 'auth.password_changed',
+    company: user.company || null,
+    details: { email: user.email },
+  });
+
+  return res.json({
+    success: true,
+    message: 'Password changed. Your current session stays active.',
+  });
+};
+
+module.exports = { register, login, getMe, forgotPassword, resetPassword, changePassword };

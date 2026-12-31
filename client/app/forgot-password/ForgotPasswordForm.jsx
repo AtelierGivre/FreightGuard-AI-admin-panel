@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '@/components/AuthShell';
+import PasswordInput from '@/components/PasswordInput';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 
@@ -19,6 +20,13 @@ export default function ForgotPasswordForm({ initialEmail = '' }) {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (!cooldown) return undefined;
+    const timer = setInterval(() => setCooldown((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
 
   const requestCode = async (event) => {
     event.preventDefault();
@@ -30,6 +38,7 @@ export default function ForgotPasswordForm({ initialEmail = '' }) {
       setIssuedCode(result.code || '');
       setNotice(result.message || 'Your recovery code is ready.');
       setStep('reset');
+      setCooldown(45);
     } catch (err) {
       setError(err.message || 'Could not start recovery');
     } finally {
@@ -89,8 +98,12 @@ export default function ForgotPasswordForm({ initialEmail = '' }) {
                 placeholder="you@company.com"
               />
             </div>
-            <button className="btn btn-primary" disabled={busy}>
-              {busy ? 'Preparing code...' : 'Get recovery code'}
+            <button className="btn btn-primary" disabled={busy || cooldown > 0}>
+              {busy
+                ? 'Preparing code...'
+                : cooldown > 0
+                  ? `Wait ${cooldown}s before requesting another code`
+                  : 'Get recovery code'}
             </button>
           </form>
           <div className="auth-switch">
@@ -132,10 +145,8 @@ export default function ForgotPasswordForm({ initialEmail = '' }) {
             </div>
             <div className="field">
               <label htmlFor="reset-password">New password</label>
-              <input
+              <PasswordInput
                 id="reset-password"
-                className="form-control"
-                type="password"
                 autoComplete="new-password"
                 required
                 minLength={8}
@@ -146,10 +157,8 @@ export default function ForgotPasswordForm({ initialEmail = '' }) {
             </div>
             <div className="field">
               <label htmlFor="reset-confirm">Confirm new password</label>
-              <input
+              <PasswordInput
                 id="reset-confirm"
-                className="form-control"
-                type="password"
                 autoComplete="new-password"
                 required
                 minLength={8}

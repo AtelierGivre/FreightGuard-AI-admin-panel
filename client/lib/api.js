@@ -30,6 +30,20 @@ export const apiBaseUrl = API_URL || null;
 
 const getToken = () => (isBrowser ? localStorage.getItem(TOKEN_KEY) : null);
 
+const PUBLIC_AUTH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+];
+
+/** Expire a stale local session so the UI can guide the user back to sign in. */
+const handleExpiredSession = (path) => {
+  if (!isBrowser || PUBLIC_AUTH_PATHS.includes(path)) return;
+  localStorage.removeItem(TOKEN_KEY);
+  window.dispatchEvent(new CustomEvent('auth:expired'));
+};
+
 const withQuery = (path, params = {}) => {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -73,6 +87,10 @@ const request = async (path, options = {}) => {
     throw new Error(`API returned a non-JSON response (${response.status})`);
   }
 
+  if (response.status === 401) {
+    handleExpiredSession(path);
+    throw new Error('Your session expired. Please sign in again.');
+  }
   if (!response.ok || data.success === false) {
     throw new Error(data.message || `Request failed with status ${response.status}`);
   }
@@ -125,6 +143,11 @@ export const api = {
   resetPassword: (email, code, password) =>
     request('/auth/reset-password', jsonBody('POST', { email, code, password })),
 
+  changePassword: (currentPassword, password) =>
+    PREVIEW_MODE
+      ? Promise.resolve({ success: true, message: 'Password changed.' })
+      : request('/auth/change-password', jsonBody('PUT', { currentPassword, password })),
+
   /** In preview mode a stored token resolves to the sample admin identity. */
   getMe: () =>
     PREVIEW_MODE ? Promise.resolve({ success: true, user: preview.demoUser }) : request('/auth/me'),
@@ -163,7 +186,7 @@ export const api = {
     ),
 
   // --- Contracts ------------------------------------------------------------
-  getContracts: () => withPreview(preview.contracts, '/contracts'),
+  getContracts: (params) => withPreview(preview.contracts, withQuery('/contracts', params)),
   createContract: (payload) =>
     withPreview(
       () => {

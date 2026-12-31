@@ -35,6 +35,16 @@ router.post('/register', registerRules, validate, asyncHandler(authController.re
 router.post('/login', loginRules, validate, asyncHandler(authController.login));
 router.post('/forgot-password', forgotRules, validate, asyncHandler(authController.forgotPassword));
 router.post('/reset-password', resetRules, validate, asyncHandler(authController.resetPassword));
+router.put(
+  '/change-password',
+  protect,
+  [
+    body('currentPassword').notEmpty().withMessage('Current password is required'),
+    body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+  ],
+  validate,
+  asyncHandler(authController.changePassword),
+);
 router.get('/me', protect, asyncHandler(authController.getMe));
 
 module.exports = router;

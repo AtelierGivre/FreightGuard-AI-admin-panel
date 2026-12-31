@@ -6,10 +6,23 @@ const { isFlagged, syncReviewStatus } = require('../utils/domain');
 const { buildAuditLineWrite } = require('../utils/auditPersistence');
 const { buildInvoiceInput } = require('../utils/invoiceInput');
 const { parsePagination } = require('../utils/pagination');
+const { textRegex } = require('../utils/ops');
 
 const list = async (req, res) => {
   const { limit, skip, meta } = parsePagination(req.query);
   const filter = { company: req.user.company };
+  const rx = textRegex(req.query.q);
+  if (rx) {
+    filter.$or = [
+      { invoiceNumber: rx },
+      { carrierName: rx },
+      { port: rx },
+      { containerNumber: rx },
+    ];
+  }
+  if (['pending', 'processing', 'audited', 'failed'].includes(req.query.status)) {
+    filter.auditStatus = req.query.status;
+  }
   const [invoices, total] = await Promise.all([
     Invoice.find(filter)
       .populate('contract', 'carrierName port')

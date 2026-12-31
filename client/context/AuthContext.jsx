@@ -14,6 +14,16 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [expired, setExpired] = useState(false);
+
+  useEffect(() => {
+    const onExpired = () => {
+      setUser(null);
+      setExpired(true);
+    };
+    window.addEventListener('auth:expired', onExpired);
+    return () => window.removeEventListener('auth:expired', onExpired);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,24 +54,28 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const result = await api.login(email, password);
+    setExpired(false);
     setUser(result.user);
     return result;
   };
 
   const register = async (payload) => {
     const result = await api.register(payload);
+    setExpired(false);
     setUser(result.user);
     return result;
   };
 
   const logout = () => {
     api.logout();
+    setExpired(false);
     setUser(null);
   };
 
   const value = {
     user,
     loading,
+    expired,
     login,
     register,
     logout,

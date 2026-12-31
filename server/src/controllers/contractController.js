@@ -1,7 +1,13 @@
 const Contract = require('../models/Contract');
+const { textRegex } = require('../utils/ops');
 
 const list = async (req, res) => {
-  const contracts = await Contract.find({ company: req.user.company }).sort({ createdAt: -1 });
+  const filter = { company: req.user.company };
+  const rx = textRegex(req.query.q);
+  if (rx) {
+    filter.$or = [{ carrierName: rx }, { port: rx }, { containerType: rx }];
+  }
+  const contracts = await Contract.find(filter).sort({ createdAt: -1 });
   res.json({ success: true, count: contracts.length, data: contracts });
 };
 

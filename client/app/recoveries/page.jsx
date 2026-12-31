@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { CircleDollarSign, Percent, Wallet } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CircleDollarSign, Percent, Search, Wallet } from 'lucide-react';
 import Layout from '@/components/Layout';
 import Protected from '@/components/Protected';
 import KpiCard from '@/components/KpiCard';
@@ -11,38 +11,54 @@ import { api } from '@/lib/api';
 import { formatDate, money } from '@/lib/format';
 import { useApiData } from '@/hooks/useApiData';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 
-const sumBy = (rows, key) => (rows || []).reduce((sum, row) => sum + (Number(row[key]) || 0), 0);
 const PAGE_SIZE = 50;
 
 export default function Recoveries() {
+  const notify = useToast();
   const [page, setPage] = useState(1);
+  const [q, setQ] = useState('');
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPage(1);
+      setQuery(q.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [q]);
+
   const { data, meta, loading, error, reload } = useApiData(
-    () => api.getRecoveries({ limit: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE }),
-    [page],
+    () =>
+      api.getRecoveries({
+        q: query,
+        status: status || undefined,
+        limit: PAGE_SIZE,
+        skip: (page - 1) * PAGE_SIZE,
+      }),
+    [page, query, status],
   );
   const { isStaff } = useAuth();
   const [actionError, setActionError] = useState('');
   const [busyId, setBusyId] = useState('');
 
-  const recoveries = data || [];
-  const summary = meta?.summary || {};
-  const total = summary.amount ?? sumBy(recoveries, 'amount');
-  const fees = summary.fees ?? sumBy(recoveries, 'feeAmount');
-  const due =
-    summary.due ??
-    recoveries
-      .filter((row) => row.billingStatus !== 'paid')
-      .reduce((sum, row) => sum + (Number(row.feeAmount) || 0), 0);
+  const recoveries = data?.items || [];
+  const summary = data?.summary || { amount: 0, fees: 0, due: 0, paid: 0 };
+  const hasFilters = Boolean(query || status);
 
-  const updateBilling = async (row, billingStatus) => {
-    setBusyId(row._id);
+  const mark = async (id, billingStatus) => {
+    if (busyId) return;
+    setBusyId(id);
     setActionError('');
     try {
-      await api.updateRecoveryBilling(row._id, { billingStatus });
+      await api.updateRecoveryBilling(id, { billingStatus });
       await reload();
+      notify(billingStatus === 'paid' ? 'Recovery marked as paid.' : 'Recovery marked as due.');
     } catch (err) {
       setActionError(err.message);
+      notify(err.message, 'error');
     } finally {
       setBusyId('');
     }
@@ -50,124 +66,129 @@ export default function Recoveries() {
 
   return (
     <Protected>
-      <Layout title="Recoveries" subtitle="Cash recovered and contingency fee billing">
-        {error && (
-          <div className="alert error mb-16">
-            {error}{' '}
-            <button className="btn btn-ghost btn-sm" onClick={reload}>
-              Retry
-            </button>
-          </div>
-        )}
-        {actionError && <div className="alert error mb-16">{actionError}</div>}
+      <Layout title="Recoveries" subtitle="Realized recoveries and billing status">
+        {error && <div className="alert error mb-20">{error}</div>}
+        {actionError && <div className="alert error mb-20">{actionError}</div>}
 
-        <div className="kpi-grid mb-22">
+        <div className="kpi-grid">
           <KpiCard
-            label="Total recovered"
-            value={money(total)}
+            label="Recovered amount"
+            value={money(summary.amount)}
             icon={CircleDollarSign}
             color="green"
-            foot="Cash actually received"
             loading={loading}
           />
           <KpiCard
-            label="Fee recorded"
-            value={money(fees)}
+            label="Fees recorded"
+            value={money(summary.fees)}
             icon={Percent}
-            color="purple"
-            foot="Charged only on recovered cash"
+            color="indigo"
             loading={loading}
           />
           <KpiCard
-            label="Fee outstanding"
-            value={money(due)}
+            label="Fees due"
+            value={money(summary.due)}
             icon={Wallet}
             color="amber"
-            foot="Fees not yet marked paid"
+            loading={loading}
+          />
+          <KpiCard
+            label="Fees paid"
+            value={money(summary.paid)}
+            icon={Wallet}
+            color="blue"
             loading={loading}
           />
         </div>
 
-        <div className="card">
-          <div className="card-header">
-            <h3>Recovery records</h3>
-            <span className="text-sm text-muted">{meta?.total ?? recoveries.length} records</span>
+        <div className="card mt-24">
+          <div className="filter-bar">
+            <div className="filter-bar-input">
+              <Search size={15} aria-hidden="true" />
+              <input
+                className="form-control"
+                type="search"
+                aria-label="Search recoveries"
+                placeholder="Search by invoice or carrier"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
+            <select
+              className="form-control filter-select"
+              aria-label="Filter by billing status"
+              value={status}
+              onChange={(e) => {
+                setPage(1);
+                setStatus(e.target.value);
+              }}
+            >
+              <option value="">All billing statuses</option>
+              <option value="due">Due</option>
+              <option value="paid">Paid</option>
+            </select>
+            {hasFilters && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setQ('');
+                  setQuery('');
+                  setStatus('');
+                  setPage(1);
+                }}
+              >
+                Clear
+              </button>
+            )}
           </div>
           <DataTable
-            columns={[
-              {
-                header: 'Invoice',
-                key: 'invoice',
-                render: (row) => (
-                  <span className="strong mono">{row.dispute?.invoice?.invoiceNumber || '—'}</span>
-                ),
-              },
-              {
-                header: 'Carrier',
-                key: 'carrier',
-                render: (row) => row.dispute?.invoice?.carrierName || '—',
-              },
-              {
-                header: 'Recovered',
-                key: 'amount',
-                numeric: true,
-                render: (row) => <span className="num strong">{money(row.amount)}</span>,
-              },
-              {
-                header: 'Fee',
-                key: 'feeAmount',
-                numeric: true,
-                render: (row) => (
-                  <span className="num">
-                    {money(row.feeAmount)}{' '}
-                    <span className="text-sm text-muted">({row.feePct}%)</span>
-                  </span>
-                ),
-              },
-              {
-                header: 'Net to customer',
-                key: 'net',
-                numeric: true,
-                render: (row) => (
-                  <span className="num">{money((row.amount || 0) - (row.feeAmount || 0))}</span>
-                ),
-              },
-              {
-                header: 'Recovered on',
-                key: 'recoveredAt',
-                render: (row) => <span className="text-sm">{formatDate(row.recoveredAt)}</span>,
-              },
-              {
-                header: 'Billing',
-                key: 'billingStatus',
-                render: (row) => (
-                  <span className={`pill ${row.billingStatus === 'paid' ? 'green' : 'amber'}`}>
-                    {row.billingStatus || 'due'}
-                  </span>
-                ),
-              },
-              ...(isStaff
-                ? [
-                    {
-                      header: 'Action',
-                      render: (row) => (
-                        <button
-                          className="btn btn-outline btn-sm"
-                          disabled={busyId === row._id || row.billingStatus === 'paid'}
-                          onClick={() => updateBilling(row, 'paid')}
-                        >
-                          Mark paid
-                        </button>
-                      ),
-                    },
-                  ]
-                : []),
-            ]}
-            rows={recoveries}
             loading={loading}
-            empty="No recoveries recorded yet."
+            columns={['Invoice', 'Carrier', 'Recovered', 'Fee', 'Billing', 'Recovered at', '']}
+            rows={recoveries.map((r) => [
+              <span className="mono" key="inv">
+                {r.dispute?.invoice?.invoiceNumber || '—'}
+              </span>,
+              r.dispute?.invoice?.carrierName || '—',
+              money(r.amount),
+              `${money(r.feeAmount)} (${r.feePct}%)`,
+              <span key="b" className={r.billingStatus === 'paid' ? 'text-success' : 'text-muted'}>
+                {r.billingStatus || 'due'}
+              </span>,
+              formatDate(r.recoveredAt),
+              isStaff ? (
+                <div className="row-actions" key="a">
+                  {r.billingStatus !== 'paid' ? (
+                    <button
+                      className="btn btn-outline btn-sm"
+                      disabled={busyId === r._id}
+                      onClick={() => mark(r._id, 'paid')}
+                    >
+                      {busyId === r._id ? 'Saving...' : 'Mark paid'}
+                    </button>
+                  ) : (
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      disabled={busyId === r._id}
+                      onClick={() => mark(r._id, 'due')}
+                    >
+                      {busyId === r._id ? 'Saving...' : 'Mark due'}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <span className="text-muted" key="a">
+                  —
+                </span>
+              ),
+            ])}
+            empty={
+              hasFilters
+                ? 'No recoveries match this search or status. Try clearing the filters.'
+                : 'No recoveries recorded yet. When a dispute is won, record the recovered amount to track fees here.'
+            }
           />
-          <Pagination meta={meta} onPage={setPage} disabled={loading} />
+          <Pagination page={page} total={meta?.total || 0} pageSize={PAGE_SIZE} onPage={setPage} />
         </div>
       </Layout>
     </Protected>

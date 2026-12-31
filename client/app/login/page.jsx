@@ -1,19 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 // Brand mark uses the shared landing asset for consistency.
+import PasswordInput from '@/components/PasswordInput';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import styles from './login.module.css';
 
 export default function Login() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [sessionExpired] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('expired') === '1',
+  );
+
+  useEffect(() => {
+    if (user) router.replace('/dashboard');
+  }, [user, router]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -36,6 +46,11 @@ export default function Login() {
 
   return (
     <main className={styles.page}>
+      {sessionExpired && (
+        <div className={styles.sessionBanner} role="status">
+          Your session ended. Sign in again to keep working.
+        </div>
+      )}
       <div className={styles.canvas}>
         <div className={styles.brand}>
           <img src="/landing/brand-mark.svg" alt="" className={styles.brandMark} />
@@ -83,10 +98,10 @@ export default function Login() {
             <label className={styles.fieldLabel} htmlFor="login-password">
               Password
             </label>
-            <input
+            <PasswordInput
               id="login-password"
-              className={`${styles.input} ${styles.passwordInput}`}
-              type="password"
+              className={styles.passwordWrap}
+              inputClassName={`${styles.input} ${styles.passwordInput}`}
               autoComplete="current-password"
               required
               value={form.password}
@@ -126,6 +141,15 @@ export default function Login() {
                 >
                   Reset it here
                 </Link>
+              )}
+              {error.toLowerCase().includes('inactive') && (
+                <>
+                  Ask an administrator to reactivate your account, or{' '}
+                  <a className={styles.errorLink} href="mailto:hello@freightguard.cv">
+                    contact our team
+                  </a>
+                  .
+                </>
               )}
             </p>
           )}

@@ -10,6 +10,7 @@ import {
   FileSearch,
   Scale,
 } from 'lucide-react';
+import AppLink from '@/components/AppLink';
 import styles from './landing.module.css';
 
 const processCards = [
@@ -176,9 +177,9 @@ export default function Landing() {
           </a>
         </div>
 
-        <Link href="/login" className={styles.navCta}>
+        <AppLink href="/login" className={styles.navCta}>
           Open app
-        </Link>
+        </AppLink>
       </nav>
 
       <main className={styles.main}>
@@ -197,9 +198,9 @@ export default function Landing() {
             </p>
 
             <div className={styles.heroActions}>
-              <Link href="/login" className={styles.primaryBtn}>
+              <AppLink href="/login" className={styles.primaryBtn}>
                 Open workspace
-              </Link>
+              </AppLink>
               <a href="#how-it-works" className={styles.secondaryBtn}>
                 See how it works
               </a>
@@ -249,9 +250,9 @@ export default function Landing() {
                 ones that matter before you pay.
               </p>
             </div>
-            <Link href="/login" className={styles.textLink}>
+            <AppLink href="/login" className={styles.textLink}>
               Open workspace <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            </AppLink>
           </div>
 
           <div className={styles.coverageGrid}>
@@ -363,9 +364,9 @@ export default function Landing() {
                 FreightGuard gives operators the detail they need to review a charge, and gives
                 leaders the visibility they need to trust the outcome.
               </p>
-              <Link href="/login" className={styles.primaryBtn}>
+              <AppLink href="/login" className={styles.primaryBtn}>
                 Open workspace
-              </Link>
+              </AppLink>
             </div>
             <div className={styles.audienceCards}>
               {audiences.map((item) => (
@@ -409,9 +410,9 @@ export default function Landing() {
                 track recoveries.
               </p>
             </div>
-            <Link href="/login" className={styles.ctaButton}>
+            <AppLink href="/login" className={styles.ctaButton}>
               Open workspace
-            </Link>
+            </AppLink>
           </div>
         </section>
       </main>
@@ -445,9 +446,9 @@ export default function Landing() {
           </div>
           <div className={styles.footerCol}>
             <h3 className={styles.footerHead}>Workspace</h3>
-            <Link href="/login" className={styles.footerLink}>
+            <AppLink href="/login" className={styles.footerLink}>
               Sign in
-            </Link>
+            </AppLink>
             <Link href="/register" className={styles.footerLink}>
               Create account
             </Link>
