@@ -48,13 +48,6 @@ export default function Dashboard() {
   ];
 
   const setupSteps = [
-    {
-      label: 'Add a contract',
-      done:
-        (k.totalInvoices || 0) > 0 || invoices.length > 0 || disputes.length >= 0 ? null : false,
-      href: '/contracts',
-      cta: 'Add contract',
-    },
     { label: 'Add an invoice', done: invoices.length > 0, href: '/invoices', cta: 'Add invoice' },
     {
       label: 'Run an audit',
@@ -81,11 +74,13 @@ export default function Dashboard() {
       cta: 'Open recoveries',
     },
   ];
-  // Infer contract step from activity: if anything exists, contract/setup likely happened.
-  setupSteps[0].done =
-    setupSteps.some((step, index) => index > 0 && step.done) || invoices.length > 0;
-  const completedSteps = setupSteps.filter((step) => step.done).length;
-  const showSetup = !loading && completedSteps < setupSteps.length;
+  const hasStarted = setupSteps.some((step) => step.done);
+  const checklist = [
+    { label: 'Add a contract', done: hasStarted, href: '/contracts', cta: 'Add contract' },
+    ...setupSteps,
+  ];
+  const completedSteps = checklist.filter((step) => step.done).length;
+  const showSetup = !loading && completedSteps < checklist.length;
 
   return (
     <Protected>
@@ -107,17 +102,17 @@ export default function Dashboard() {
                 <p className="text-sm text-muted mt-16" style={{ marginTop: 4 }}>
                   {completedSteps === 0
                     ? 'Start with a contract or invoice. FreightGuard will guide you from audit to recovery.'
-                    : `${completedSteps} of ${setupSteps.length} steps complete. Keep going to recover your first overcharge.`}
+                    : `${completedSteps} of ${checklist.length} steps complete. Keep going to recover your first overcharge.`}
                 </p>
               </div>
               <span className="pill blue">
                 <span className="dot" />
-                {completedSteps}/{setupSteps.length} complete
+                {completedSteps}/{checklist.length} complete
               </span>
             </div>
             <div className="card-body">
               <div className="setup-grid">
-                {setupSteps.map((step) => (
+                {checklist.map((step) => (
                   <div className={`setup-step ${step.done ? 'done' : ''}`} key={step.label}>
                     <span className="setup-check" aria-hidden="true">
                       {step.done ? '✓' : '•'}

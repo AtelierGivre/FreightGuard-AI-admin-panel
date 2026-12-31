@@ -1,14 +1,30 @@
 /** Minimal previous/next control driven by the API meta block. */
-export default function Pagination({ meta, onPage, disabled = false }) {
-  if (!meta || (meta.pages || 1) <= 1) return null;
+export default function Pagination({
+  meta,
+  page: pageProp,
+  total,
+  pageSize,
+  onPage,
+  disabled = false,
+}) {
+  const resolved =
+    meta && typeof meta === 'object'
+      ? meta
+      : {
+          page: pageProp || 1,
+          pages: Math.max(1, Math.ceil((total || 0) / (pageSize || 50))),
+          total: total || 0,
+        };
 
-  const page = meta.page || 1;
-  const pages = meta.pages || 1;
+  if ((resolved.pages || 1) <= 1) return null;
+
+  const page = resolved.page || 1;
+  const pages = resolved.pages || 1;
 
   return (
     <div className="pagination">
       <span className="text-sm text-muted">
-        Page {page} of {pages} · {meta.total ?? 0} records
+        Page {page} of {pages} · {resolved.total ?? 0} records
       </span>
       <div className="flex gap-8">
         <button
